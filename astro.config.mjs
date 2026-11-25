@@ -1,4 +1,5 @@
 import { setMaxListeners } from "node:events";
+import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
@@ -10,30 +11,32 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import { pluginLanguageLogo } from "ec-lang-logo";/* Language Logo */
-import { pluginCollapsible } from "expressive-code-collapsible";/* Collapsible */
-import { pluginLanguageBadge } from "expressive-code-language-badge";/* Language Badge */
-import katex from "katex";
+import { pluginLanguageLogo } from "ec-lang-logo"; /* Language Logo */
+import { pluginCollapsible } from "expressive-code-collapsible"; /* Collapsible */
+import { pluginLanguageBadge } from "expressive-code-language-badge"; /* Language Badge */
 import "katex/dist/contrib/mhchem.mjs"; // 加载 mhchem 扩展
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeCallouts from "rehype-callouts";
-import rehypeCodeGroup from "rehype-code-group";/* Tab 代码块 */
-import rehypeComponents from "rehype-components";/* Render the custom directive content */
+import rehypeCodeGroup from "rehype-code-group"; /* Tab 代码块 */
+import { fullEmojiResolver } from "rehype-code-group/emoji";
+import remarkPackageManagers from "rehype-code-group/package-managers";
+import remarkCodeGroup from "rehype-code-group/remark";
+import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import remarkAdmonitionToBlockquoteCallout from "remark-admonition-to-blockquote-callout";
-import remarkDirective from "remark-directive";/* Handle directives */
+import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import {
-    commentConfig,
-    dynamicConfig,
-    expressiveCodeConfig,
-    fontConfig,
-    fontsList,
-    mermaidConfig,
-    plantumlConfig,
-    siteConfig,
+	commentConfig,
+	dynamicConfig,
+	expressiveCodeConfig,
+	fontConfig,
+	fontsList,
+	mermaidConfig,
+	plantumlConfig,
+	siteConfig,
 } from "./src/config";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
@@ -53,60 +56,59 @@ import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
-import vercel from "@astrojs/vercel";
 
 if (process.env.NODE_ENV === "development") {
-    setMaxListeners(20);
+	setMaxListeners(20);
 }
+
+const adapter = process.env.CF_WORKERS
+	? cloudflare({
+			prerenderEnvironment: "node",
+		})
+	: undefined;
 
 // https://astro.build/config
 export default defineConfig({
-    site: siteConfig.site_url,
+	site: siteConfig.site_url,
 
-    base: "/",
-    trailingSlash: "always",
-    adapter: vercel(),
-    // 字体配置 - 只加载实际使用的字体，跳过未引用的以加快构建
-    fonts: (() => {
-        // 禁用字体功能时直接返回空数组，跳过 Astro Font API 集成
-        if (!fontConfig.enable) return [];
+	base: "/",
+	trailingSlash: "always",
 
-        const used = collectUsedFontCssVars(fontConfig);
-        return fontsList
-            .filter((f) => used.has(f.cssVariable))
-            .map((f) => {
-                let provider;
-                switch (f.provider) {
-                    case "google":
-                        provider = fontProviders.google();
-                        break;
-                    case "fontsource":
-                        provider = fontProviders.fontsource();
-                        break;
-                    case "local":
-                        provider = fontProviders.local();
-                        break;
-                    case "bunny":
-                        provider = fontProviders.bunny();
-                        break;
-                    case "fontshare":
-                        provider = fontProviders.fontshare();
-                        break;
-                    case "npm":
-                        provider = fontProviders.npm();
-                        break;
-                    default:
-                        provider = f.provider;
-                }
-                return { ...f, provider };
-            });
-    })(),
+	// 字体配置 - 只加载实际使用的字体，跳过未引用的以加快构建
+	fonts: (() => {
+		// 禁用字体功能时直接返回空数组，跳过 Astro Font API 集成
+		if (!fontConfig.enable) return [];
 
-    // 图像优化配置
-    image: {
-        // 组件可自行传入 layout/widths；这里只控制 Markdown 正文图片
-        layout: "none",
-    },
+		const used = collectUsedFontCssVars(fontConfig);
+		return fontsList
+			.filter((f) => used.has(f.cssVariable))
+			.map((f) => {
+				let provider;
+				switch (f.provider) {
+					case "google":
+						provider = fontProviders.google();
+						break;
+					case "fontsource":
+						provider = fontProviders.fontsource();
+						break;
+					case "local":
+						provider = fontProviders.local();
+						break;
+					case "bunny":
+						provider = fontProviders.bunny();
+						break;
+					case "fontshare":
+						provider = fontProviders.fontshare();
+						break;
+					case "npm":
+						provider = fontProviders.npm();
+						break;
+					default:
+						provider = f.provider;
+				}
+				return { ...f, provider };
+			});
+	})(),
 
 	adapter,
 
@@ -286,6 +288,8 @@ export default defineConfig({
 	markdown: {
 		processor: unified({
 			remarkPlugins: [
+				remarkPackageManagers,
+				remarkCodeGroup,
 				...(siteConfig.post.rehypeCallouts.enablePythonMarkdownAdmonitions !==
 				false
 					? [remarkAdmonitionToBlockquoteCallout]
@@ -302,10 +306,10 @@ export default defineConfig({
 				[remarkPlantuml, plantumlConfig],
 			],
 			rehypePlugins: [
-				[rehypeKatex, { katex }],
+				rehypeKatex,
 				[rehypeCallouts, { theme: siteConfig.post.rehypeCallouts.theme }],
 				rehypeSlug,
-				rehypeCodeGroup,
+				[rehypeCodeGroup, { assets: "none", labelResolver: fullEmojiResolver }],
 				[rehypeMermaid, mermaidConfig],
 				rehypePlantuml,
 				rehypeDiagramPanZoom,
