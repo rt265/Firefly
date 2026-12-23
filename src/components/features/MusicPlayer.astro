@@ -1,5 +1,5 @@
 ---
-import { Icon } from "astro-icon/components";
+import NavIcon from "@/components/layout/NavIcon.astro";
 import { musicPlayerConfig } from "@/config/musicConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -34,7 +34,7 @@ const widgetId =
             <div
                 class="w-full h-full rounded-full overflow-hidden shadow-lg border-2 border-white dark:border-neutral-700 relative z-10 bg-(--primary)/10 flex items-center justify-center"
             >
-                <Icon
+                <NavIcon
                     name="tabler:music"
                     class="text-2xl text-(--primary-ink) opacity-40 absolute"
                     aria-hidden="true"
@@ -66,12 +66,12 @@ const widgetId =
                     title={i18n(I18nKey.musicLyrics)}
                     aria-label={i18n(I18nKey.musicLyrics)}
                 >
-                    <Icon
+                    <NavIcon
                         name="tabler:subtitles-off"
                         class="icon-lrc-off text-xl"
                         aria-hidden="true"
                     />
-                    <Icon
+                    <NavIcon
                         name="tabler:subtitles"
                         class="icon-lrc-on text-xl hidden"
                         aria-hidden="true"
@@ -107,12 +107,12 @@ const widgetId =
                         title={i18n(I18nKey.musicVolume)}
                         aria-label={i18n(I18nKey.musicVolume)}
                     >
-                        <Icon
+                        <NavIcon
                             name="tabler:volume"
                             class="icon-vol-high text-lg"
                             aria-hidden="true"
                         />
-                        <Icon
+                        <NavIcon
                             name="tabler:volume-3"
                             class="icon-vol-mute text-lg hidden"
                             aria-hidden="true"
@@ -175,17 +175,17 @@ const widgetId =
             title={i18n(I18nKey.musicPlayMode)}
             aria-label={i18n(I18nKey.musicPlayMode)}
         >
-            <Icon
+            <NavIcon
                 name="tabler:repeat"
                 class="icon-repeat text-xl"
                 aria-hidden="true"
             />
-            <Icon
+            <NavIcon
                 name="tabler:repeat-once"
                 class="icon-repeat-one text-xl hidden"
                 aria-hidden="true"
             />
-            <Icon
+            <NavIcon
                 name="tabler:arrows-shuffle"
                 class="icon-shuffle text-xl hidden"
                 aria-hidden="true"
@@ -198,7 +198,7 @@ const widgetId =
             title={i18n(I18nKey.musicPrev)}
             aria-label={i18n(I18nKey.musicPrev)}
         >
-            <Icon
+            <NavIcon
                 name="tabler:player-skip-back-filled"
                 class="text-3xl"
                 aria-hidden="true"
@@ -211,12 +211,12 @@ const widgetId =
             title={i18n(I18nKey.musicPlay)}
             aria-label={i18n(I18nKey.musicPlay)}
         >
-            <Icon
+            <NavIcon
                 name="tabler:player-play-filled"
                 class="icon-play text-3xl ml-0.5"
                 aria-hidden="true"
             />
-            <Icon
+            <NavIcon
                 name="tabler:player-pause-filled"
                 class="icon-pause text-3xl hidden"
                 aria-hidden="true"
@@ -229,7 +229,7 @@ const widgetId =
             title={i18n(I18nKey.musicNext)}
             aria-label={i18n(I18nKey.musicNext)}
         >
-            <Icon
+            <NavIcon
                 name="tabler:player-skip-forward-filled"
                 class="text-3xl"
                 aria-hidden="true"
@@ -242,7 +242,7 @@ const widgetId =
             title={i18n(I18nKey.musicPlaylist)}
             aria-label={i18n(I18nKey.musicPlaylist)}
         >
-            <Icon
+            <NavIcon
                 name="tabler:playlist-filled"
                 class="text-xl"
                 aria-hidden="true"
@@ -297,7 +297,7 @@ const widgetId =
         aria-hidden="true"
     >
         <div class="w-8 h-8 text-(--primary-ink) animate-spin">
-            <Icon name="tabler:refresh" class="text-3xl" aria-hidden="true" />
+            <NavIcon name="tabler:refresh" class="text-3xl" aria-hidden="true" />
         </div>
     </div>
 </div>
@@ -314,4 +314,12 @@ const widgetId =
     .animate-spin-slow {
         animation: spin-slow 10s linear infinite;
     }
+	@media (hover: none) {
+		.vol-thumb,
+		.progress-thumb {
+			scale: 1 !important;
+			transform: scale(1) !important;
+			opacity: 1 !important;
+		}
+	}
 </style>

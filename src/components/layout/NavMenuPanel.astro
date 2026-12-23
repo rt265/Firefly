@@ -1,6 +1,8 @@
 ---
-import { Icon } from "astro-icon/components";
+import NavIcon from "@/components/layout/NavIcon.astro";
 import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import type { NavBarLink } from "@/types/config";
 import { url } from "@/utils/url-utils";
 
@@ -32,7 +34,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
             class="mobile-menu-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="导航菜单"
+            aria-label={i18n(I18nKey.navMenuLabel)}
             tabindex="-1"
             data-floating-panel-initial-focus
         >
@@ -41,9 +43,9 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                 <button
                     type="button"
                     class="mobile-menu-close"
-                    aria-label="关闭菜单"
+                    aria-label={i18n(I18nKey.closeMenu)}
                 >
-                    <Icon name="tabler:compass-off" class="text-[1.5rem]" />
+                    <NavIcon name="tabler:compass-off" class="text-[1.5rem]" />
                 </button>
             </header>
             <nav class="mobile-menu-list">
@@ -64,7 +66,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                         aria-controls={`mobile-submenu-${index}`}
                                     >
                                         {link.icon && (
-                                            <Icon
+                                            <NavIcon
                                                 name={link.icon}
                                                 class="mobile-menu-item-icon"
                                             />
@@ -72,7 +74,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                         <span class="mobile-menu-item-label">
                                             {link.name}
                                         </span>
-                                        <Icon
+                                        <NavIcon
                                             name="tabler:chevron-down"
                                             class="mobile-menu-item-arrow"
                                         />
@@ -104,7 +106,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                                 }
                                             >
                                                 {child.icon && (
-                                                    <Icon
+                                                    <NavIcon
                                                         name={child.icon}
                                                         class="mobile-menu-item-icon"
                                                     />
@@ -113,7 +115,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                                     {child.name}
                                                 </span>
                                                 {child.external && (
-                                                    <Icon
+                                                    <NavIcon
                                                         name="tabler:external-link"
                                                         class="mobile-menu-item-external text-[0.9rem] shrink-0"
                                                     />
@@ -137,7 +139,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                     target={link.external ? "_blank" : null}
                                 >
                                     {link.icon && (
-                                        <Icon
+                                        <NavIcon
                                             name={link.icon}
                                             class="mobile-menu-item-icon"
                                         />
@@ -146,13 +148,13 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                         {link.name}
                                     </span>
                                     {!link.external && (
-                                        <Icon
+                                        <NavIcon
                                             name="tabler:chevron-right"
                                             class="mobile-menu-item-arrow"
                                         />
                                     )}
                                     {link.external && (
-                                        <Icon
+                                        <NavIcon
                                             name="tabler:external-link"
                                             class="mobile-menu-item-external text-[0.9rem] shrink-0"
                                         />

@@ -234,6 +234,8 @@ export const zh_TW: Translation = {
 	[Key.bilibiliNotConfigured]: "未配置嗶哩嗶哩資料來源",
 	[Key.bilibiliNotConfiguredDesc]:
 		"請在 src/config/siteConfig.ts 中配置 bilibili.uid",
+	[Key.bilibiliFetchError]: "嗶哩嗶哩資料載入失敗",
+	[Key.bilibiliFetchErrorDesc]: "建置時無法取得追番資料，請稍後重試。",
 
 	// 追番 - 公共組件
 	[Key.animeTotal]: "總追番",
@@ -538,4 +540,16 @@ export const zh_TW: Translation = {
 	[Key.carouselPause]: "暫停桌布輪播",
 	[Key.skipToContent]: "跳至主要內容",
 	[Key.mainNavigation]: "主導覽",
+
+	// 通用介面標籤與無障礙文字
+	[Key.navMenuLabel]: "導覽選單",
+	[Key.closeMenu]: "關閉選單",
+	[Key.displaySettings]: "顯示設定",
+	[Key.menu]: "選單",
+	[Key.tabs]: "標籤",
+	[Key.allRightsReserved]: "版權所有。",
+	[Key.generateSharePoster]: "產生分享海報",
+	[Key.posterImage]: "分享海報",
+	[Key.mobileBackgroundImage]: "部落格行動版背景圖片",
+	[Key.desktopBackgroundImage]: "部落格桌面版背景圖片",
 };

@@ -237,6 +237,9 @@ export const ru: Translation = {
 	[Key.bilibiliNotConfigured]: "Источник данных Bilibili не настроен",
 	[Key.bilibiliNotConfiguredDesc]:
 		"Настройте bilibili.uid в src/config/siteConfig.ts",
+	[Key.bilibiliFetchError]: "Не удалось загрузить данные Bilibili",
+	[Key.bilibiliFetchErrorDesc]:
+		"Не удалось получить список подписок во время сборки. Повторите попытку позже.",
 
 	// Отслеживание аниме - общие компоненты
 	[Key.animeTotal]: "Всего",
@@ -550,4 +553,16 @@ export const ru: Translation = {
 	[Key.carouselPause]: "Пауза карусели обоев",
 	[Key.skipToContent]: "Перейти к основному содержимому",
 	[Key.mainNavigation]: "Основная навигация",
+
+	// Общие подписи интерфейса и текста для доступности
+	[Key.navMenuLabel]: "Меню навигации",
+	[Key.closeMenu]: "Закрыть меню",
+	[Key.displaySettings]: "Настройки отображения",
+	[Key.menu]: "Меню",
+	[Key.tabs]: "Вкладки",
+	[Key.allRightsReserved]: "Все права защищены.",
+	[Key.generateSharePoster]: "Создать пост для публикации",
+	[Key.posterImage]: "Пост для публикации",
+	[Key.mobileBackgroundImage]: "Мобильное фоновое изображение блога",
+	[Key.desktopBackgroundImage]: "Фоновое изображение блога для компьютера",
 };

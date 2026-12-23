@@ -125,11 +125,11 @@ export async function getSeriesPosts(
 	posts: PostForList[];
 	currentIndex: number;
 } | null> {
-	const seriesName = currentPost.data.series.trim();
+	const seriesName = currentPost.data.series?.trim();
 	if (!seriesName) return null;
 
 	const allPosts = await getSortedPostsList();
-	const posts = allPosts.filter((p) => p.data.series.trim() === seriesName);
+	const posts = allPosts.filter((p) => p.data.series?.trim() === seriesName);
 	posts.sort(sortBySeriesOrder);
 
 	const currentIndex = posts.findIndex((p) => p.id === currentPost.id);
@@ -147,7 +147,7 @@ export async function getSeriesList(): Promise<Series[]> {
 
 	const groupMap = new Map<string, PostForList[]>();
 	for (const post of allPosts) {
-		const name = post.data.series.trim();
+		const name = post.data.series?.trim();
 		if (!name) continue;
 		if (!groupMap.has(name)) groupMap.set(name, []);
 		groupMap.get(name)?.push(post);
@@ -172,7 +172,8 @@ export async function getTagList(): Promise<Tag[]> {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
-	const countMap: { [key: string]: number } = {};
+	// 原型为 null：`constructor`、`__proto__` 等标签名若命中继承属性，递增后得到 NaN
+	const countMap: { [key: string]: number } = Object.create(null);
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
 		post.data.tags.forEach((tag: string) => {
 			if (!countMap[tag]) countMap[tag] = 0;
@@ -198,7 +199,8 @@ export async function getCategoryList(): Promise<Category[]> {
 	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
-	const count: { [key: string]: number } = {};
+	// 同上，分类名也不能落到 Object 原型键上
+	const count: { [key: string]: number } = Object.create(null);
 	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
 		if (!post.data.category) {
 			const ucKey = i18n(I18nKey.uncategorized);

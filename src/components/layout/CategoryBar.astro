@@ -1,7 +1,7 @@
 ---
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { Icon } from "astro-icon/components";
+import NavIcon from "@/components/layout/NavIcon.astro";
 import { getCategoryList, getSortedPostsList } from "@/utils/content-utils";
 import { url } from "@/utils/url-utils";
 
@@ -28,14 +28,16 @@ const isArchive = pathname === archivePath;
 const postCategory = (currentPostCategory || "").trim();
 
 // 返回某个 pill 的初始高亮属性：active（强）或 soft-active（弱，文章页所属分类）
-function initialActive(categoryName: string): {
-	active?: boolean;
-	soft?: boolean;
-} {
-	if (isHome) return categoryName === "" ? { active: true } : {};
-	if (isCategories)
-		return categoryName === "__categories__" ? { active: true } : {};
-	if (isArchive) return categoryName === "__archive__" ? { active: true } : {};
+function initialActive(
+	categoryName: string,
+	kind?: "archive" | "categories",
+): { active?: boolean; soft?: boolean } {
+	// 归档 / 更多 两个特殊 pill 用 data-special-pill 标识，不再借用
+	// data-category-name 的哨兵值，否则同名真实分类会同时点亮两个 pill
+	if (isHome)
+		return kind === undefined && categoryName === "" ? { active: true } : {};
+	if (isCategories) return kind === "categories" ? { active: true } : {};
+	if (isArchive) return kind === "archive" ? { active: true } : {};
 	if (postCategory && categoryName === postCategory) return { soft: true };
 	return {};
 }
@@ -57,14 +59,14 @@ function initialActive(categoryName: string): {
       data-active={initialActive("").active ? "" : undefined}
       aria-label={i18n(I18nKey.home)}
     >
-      <Icon name="tabler:pokeball" class="text-lg" />
+      <NavIcon name="tabler:pokeball" class="text-lg" />
     </a>
     <a
       href={archiveUrl}
       class="category-pill focus-ring-inset text-sm px-4 py-1.5 whitespace-nowrap shrink-0
              transition-colors duration-150 ease-out flex items-center justify-center"
-      data-category-name="__archive__"
-      data-active={initialActive("__archive__").active ? "" : undefined}
+      data-special-pill="archive"
+      data-active={initialActive("", "archive").active ? "" : undefined}
     >
       {i18n(I18nKey.archive)}
       <span class="pill-count">{totalPosts}</span>
@@ -99,12 +101,12 @@ function initialActive(categoryName: string): {
       href={url("/categories/")}
       class="category-pill focus-ring-inset text-sm px-3 py-1.5 shrink-0
              transition-colors duration-150 ease-out flex items-center justify-center gap-1"
-      data-category-name="__categories__"
-      data-active={initialActive("__categories__").active ? "" : undefined}
+      data-special-pill="categories"
+      data-active={initialActive("", "categories").active ? "" : undefined}
       aria-label={i18n(I18nKey.more)}
     >
       <span>{i18n(I18nKey.more)}</span>
-      <Icon name="tabler:arrow-badge-right" class="text-sm" />
+      <NavIcon name="tabler:arrow-badge-right" class="text-sm" />
     </a>
   </div>
 </div>
@@ -211,7 +213,7 @@ function initialActive(categoryName: string): {
     }
 
     if (isCategories) {
-      bar.querySelector<HTMLAnchorElement>('.category-pill[data-category-name="__categories__"]')
+      bar.querySelector<HTMLAnchorElement>('.category-pill[data-special-pill="categories"]')
         ?.setAttribute("data-active", "");
       return;
     }
@@ -226,7 +228,7 @@ function initialActive(categoryName: string): {
     }
 
     if (isArchive && !hasTag && !hasUncategorized) {
-      bar.querySelector<HTMLAnchorElement>('.category-pill[data-category-name="__archive__"]')
+      bar.querySelector<HTMLAnchorElement>('.category-pill[data-special-pill="archive"]')
         ?.setAttribute("data-active", "");
       return;
     }

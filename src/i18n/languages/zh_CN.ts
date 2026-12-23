@@ -232,6 +232,8 @@ export const zh_CN: Translation = {
 	[Key.bilibiliNotConfigured]: "未配置哔哩哔哩数据源",
 	[Key.bilibiliNotConfiguredDesc]:
 		"请在 src/config/siteConfig.ts 中配置 bilibili.uid",
+	[Key.bilibiliFetchError]: "哔哩哔哩数据加载失败",
+	[Key.bilibiliFetchErrorDesc]: "构建时无法获取追番数据，请稍后重试。",
 
 	// 追番 - 公共组件
 	[Key.animeTotal]: "总追番",
@@ -536,4 +538,16 @@ export const zh_CN: Translation = {
 	[Key.carouselPause]: "暂停壁纸轮播",
 	[Key.skipToContent]: "跳到主要内容",
 	[Key.mainNavigation]: "主导航",
+
+	// 通用界面标签与无障碍文本
+	[Key.navMenuLabel]: "导航菜单",
+	[Key.closeMenu]: "关闭菜单",
+	[Key.displaySettings]: "显示设置",
+	[Key.menu]: "菜单",
+	[Key.tabs]: "标签",
+	[Key.allRightsReserved]: "保留所有权利。",
+	[Key.generateSharePoster]: "生成分享海报",
+	[Key.posterImage]: "分享海报",
+	[Key.mobileBackgroundImage]: "博客移动端背景图片",
+	[Key.desktopBackgroundImage]: "博客桌面端背景图片",
 };

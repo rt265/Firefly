@@ -236,6 +236,9 @@ export const ja: Translation = {
 	[Key.bilibiliNotConfigured]: "Bilibiliデータソースが未設定",
 	[Key.bilibiliNotConfiguredDesc]:
 		"src/config/siteConfig.ts で bilibili.uid を設定してください",
+	[Key.bilibiliFetchError]: "Bilibili データの読み込みに失敗しました",
+	[Key.bilibiliFetchErrorDesc]:
+		"ビルド時に追番データを取得できませんでした。しばらくしてからお試しください。",
 
 	// 追番 - 共通コンポーネント
 	[Key.animeTotal]: "合計",
@@ -546,4 +549,16 @@ export const ja: Translation = {
 	[Key.carouselPause]: "壁紙カルーセルを一時停止",
 	[Key.skipToContent]: "メインコンテンツへスキップ",
 	[Key.mainNavigation]: "メインナビゲーション",
+
+	// 共通の UI ラベルとアクセシビリティ文言
+	[Key.navMenuLabel]: "ナビゲーションメニュー",
+	[Key.closeMenu]: "メニューを閉じる",
+	[Key.displaySettings]: "表示設定",
+	[Key.menu]: "メニュー",
+	[Key.tabs]: "タブ",
+	[Key.allRightsReserved]: "無断転載を禁じます。",
+	[Key.generateSharePoster]: "共有ポスターを生成",
+	[Key.posterImage]: "共有ポスター",
+	[Key.mobileBackgroundImage]: "ブログのモバイル背景画像",
+	[Key.desktopBackgroundImage]: "ブログのデスクトップ背景画像",
 };

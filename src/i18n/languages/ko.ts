@@ -236,6 +236,9 @@ export const ko: Translation = {
 	[Key.bilibiliNotConfigured]: "Bilibili 데이터 소스가 설정되지 않았습니다",
 	[Key.bilibiliNotConfiguredDesc]:
 		"src/config/siteConfig.ts에서 bilibili.uid를 설정하세요",
+	[Key.bilibiliFetchError]: "Bilibili 데이터를 불러오지 못했습니다",
+	[Key.bilibiliFetchErrorDesc]:
+		"빌드 중 시청 목록을 가져올 수 없습니다. 나중에 다시 시도해 주세요.",
 
 	// Anime Tracking - Shared components
 	[Key.animeTotal]: "총계",
@@ -546,4 +549,16 @@ export const ko: Translation = {
 	[Key.carouselPause]: "배경 화면 캐러셀 일시정지",
 	[Key.skipToContent]: "본문으로 건너뛰기",
 	[Key.mainNavigation]: "주요 내비게이션",
+
+	// 공통 UI 레이블 및 접근성 문구
+	[Key.navMenuLabel]: "탐색 메뉴",
+	[Key.closeMenu]: "메뉴 닫기",
+	[Key.displaySettings]: "화면 설정",
+	[Key.menu]: "메뉴",
+	[Key.tabs]: "탭",
+	[Key.allRightsReserved]: "모든 권리 보유.",
+	[Key.generateSharePoster]: "공유 포스터 만들기",
+	[Key.posterImage]: "공유 포스터",
+	[Key.mobileBackgroundImage]: "블로그 모바일 배경 이미지",
+	[Key.desktopBackgroundImage]: "블로그 데스크톱 배경 이미지",
 };

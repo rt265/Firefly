@@ -237,6 +237,9 @@ export const en: Translation = {
 	[Key.bilibiliNotConfigured]: "Bilibili not configured",
 	[Key.bilibiliNotConfiguredDesc]:
 		"Configure bilibili.uid in src/config/siteConfig.ts",
+	[Key.bilibiliFetchError]: "Failed to load Bilibili data",
+	[Key.bilibiliFetchErrorDesc]:
+		"Could not fetch the follow list during the build. Please try again later.",
 
 	// Anime Tracking - Shared components
 	[Key.animeTotal]: "Total",
@@ -549,4 +552,16 @@ export const en: Translation = {
 	[Key.carouselPause]: "Pause wallpaper carousel",
 	[Key.skipToContent]: "Skip to main content",
 	[Key.mainNavigation]: "Main navigation",
+
+	// Common UI labels and accessibility text
+	[Key.navMenuLabel]: "Navigation menu",
+	[Key.closeMenu]: "Close menu",
+	[Key.displaySettings]: "Display settings",
+	[Key.menu]: "Menu",
+	[Key.tabs]: "Tabs",
+	[Key.allRightsReserved]: "All Rights Reserved.",
+	[Key.generateSharePoster]: "Generate share poster",
+	[Key.posterImage]: "Share poster",
+	[Key.mobileBackgroundImage]: "Mobile background image of the blog",
+	[Key.desktopBackgroundImage]: "Desktop background image of the blog",
 };

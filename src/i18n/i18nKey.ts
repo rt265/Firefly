@@ -232,6 +232,8 @@ enum I18nKey {
 	bilibiliSubtitle = "bilibiliSubtitle",
 	bilibiliNotConfigured = "bilibiliNotConfigured",
 	bilibiliNotConfiguredDesc = "bilibiliNotConfiguredDesc",
+	bilibiliFetchError = "bilibiliFetchError",
+	bilibiliFetchErrorDesc = "bilibiliFetchErrorDesc",
 
 	// 追番 - 公共组件
 	animeTotal = "animeTotal",
@@ -528,6 +530,18 @@ enum I18nKey {
 	carouselPause = "carouselPause",
 	skipToContent = "skipToContent",
 	mainNavigation = "mainNavigation",
+
+	// 通用界面标签与无障碍文本
+	navMenuLabel = "navMenuLabel",
+	closeMenu = "closeMenu",
+	displaySettings = "displaySettings",
+	menu = "menu",
+	tabs = "tabs",
+	allRightsReserved = "allRightsReserved",
+	generateSharePoster = "generateSharePoster",
+	posterImage = "posterImage",
+	mobileBackgroundImage = "mobileBackgroundImage",
+	desktopBackgroundImage = "desktopBackgroundImage",
 }
 
 export default I18nKey;

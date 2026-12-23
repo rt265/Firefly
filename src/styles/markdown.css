@@ -61,6 +61,42 @@
     }
   }
 
+  /* astro-smart-links：站外链接角标与站内断链提示 */
+  a:not(.no-styling).external-link {
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 0.72em;
+      height: 0.72em;
+      margin-left: 0.25em;
+      vertical-align: 0.08em;
+      background-color: currentColor;
+      opacity: 0.6;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    &:hover::after,
+    &:active::after {
+      opacity: 1;
+      transform: translate(0.08em, -0.08em);
+    }
+  }
+
+  a:not(.no-styling).broken-link {
+    @apply text-red-600 dark:text-red-400 underline decoration-wavy decoration-2;
+    text-decoration-color: currentColor;
+    cursor: help;
+
+    &:hover,
+    &:active {
+      @apply text-red-700 dark:text-red-300;
+      background: transparent;
+      text-decoration-color: currentColor;
+    }
+  }
+
   code {
     @apply bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-md overflow-hidden;
 
@@ -149,24 +185,24 @@
     overscroll-behavior-x: contain;
   }
 
+  figure {
+    @apply mx-auto text-center;
+  }
+
   .image-grid {
     @apply items-stretch;
 
-    center {
-      @apply h-full w-full;
+    figure {
+      @apply flex flex-col h-full w-full m-0 p-0;
 
-      figure {
-        @apply flex flex-col h-full w-full m-0 p-0;
+      img {
+        @apply object-cover w-full grow rounded-xl m-0;
+        /* 使图片自动填满所在网格高度（自适应裁剪居中，不拉伸变形） */
+        height: 100%;
+      }
 
-        img {
-          @apply object-cover w-full grow rounded-xl m-0;
-          /* 使图片自动填满所在网格高度（自适应裁剪居中，不拉伸变形） */
-          height: 100%;
-        }
-
-        figcaption {
-          @apply mt-2 mb-0;
-        }
+      figcaption {
+        @apply mt-2 mb-0;
       }
     }
   }

@@ -25,6 +25,8 @@ declare global {
 		/** 按需加载 pagefind.js，由 Navbar.astro 的内联脚本挂载；幂等 */
 		__loadPagefind?: () => Promise<void>;
 		__pagefindLoading?: Promise<void>;
+		/** Safari / 旧版 iOS 的前缀 AudioContext（MusicManager 回退使用） */
+		webkitAudioContext?: typeof AudioContext;
 		__fireflyMusic?: {
 			init: () => Promise<void>;
 			getState: () => {

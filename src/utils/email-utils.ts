@@ -24,7 +24,9 @@ function decodeEmail(
 				);
 			});
 		}
-		return atob(encoded);
+		return new TextDecoder().decode(
+			Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
+		);
 	} catch {
 		return null;
 	}

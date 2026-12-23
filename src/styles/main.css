@@ -524,12 +524,12 @@ textarea::placeholder {
     }
 
     .dropdown-menu {
-        @apply absolute top-full left-0 pt-2 pointer-events-none z-50;
+        @apply absolute top-full left-0 pt-2 pointer-events-none z-50 invisible;
     }
 
     .dropdown-container:hover .dropdown-menu,
-    .dropdown-container:focus-within .dropdown-menu {
-        @apply pointer-events-auto;
+    .dropdown-container:has([aria-expanded="true"]) .dropdown-menu {
+        @apply pointer-events-auto visible;
     }
 
     .dropdown-container:hover .dropdown-arrow,
@@ -543,7 +543,8 @@ textarea::placeholder {
     }
 
     .dropdown-container:hover .dropdown-content,
-    .dropdown-container:focus-within .dropdown-content {
+    .dropdown-container:focus-within .dropdown-content,
+    .dropdown-container:has([aria-expanded="true"]) .dropdown-content {
         @apply opacity-100 translate-y-0;
     }
 
@@ -580,7 +581,7 @@ textarea::placeholder {
     }
 
     /* 无障碍支持 */
-    .dropdown-container:focus-within .dropdown-menu {
+    .dropdown-container:has([aria-expanded="true"]) .dropdown-menu {
         @apply pointer-events-auto;
     }
 
@@ -736,4 +737,15 @@ textarea::placeholder {
 /* 分页信息样式 */
 .pagination-info {
   @apply text-sm text-(--text-secondary) text-center mb-2;
+}
+
+/* 邮箱保护插件生成的链接；内容片段无 <head>，样式由全局样式表承担 */
+a[data-encoded-email] {
+  cursor: pointer;
+  text-decoration: underline;
+  color: inherit;
+}
+
+a[data-encoded-email]:hover {
+  text-decoration: underline;
 }
