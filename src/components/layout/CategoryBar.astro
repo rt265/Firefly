@@ -57,7 +57,7 @@ function initialActive(categoryName: string): {
       data-active={initialActive("").active ? "" : undefined}
       aria-label={i18n(I18nKey.home)}
     >
-      <Icon name="material-symbols:home" class="text-lg" />
+      <Icon name="tabler:pokeball" class="text-lg" />
     </a>
     <a
       href={archiveUrl}
@@ -104,7 +104,7 @@ function initialActive(categoryName: string): {
       aria-label={i18n(I18nKey.more)}
     >
       <span>{i18n(I18nKey.more)}</span>
-      <Icon name="fa7-solid:chevron-right" class="text-sm" />
+      <Icon name="tabler:arrow-badge-right" class="text-sm" />
     </a>
   </div>
 </div>
@@ -161,6 +161,11 @@ function initialActive(categoryName: string): {
   .category-scroll {
     scrollbar-width: none;
     -ms-overflow-style: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .category-scroll {
+      scroll-behavior: smooth;
+    }
   }
   .category-scroll::-webkit-scrollbar {
     display: none;

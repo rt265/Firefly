@@ -84,14 +84,30 @@ html.is-animating .transition-swup-fade {
 .onload-animation {
     opacity: 0;
     animation: fade-in-up 120ms ease-out forwards;
+    animation-delay: calc(
+        var(--content-delay, 0ms) +
+        (var(--sibling-index, 1) - 1) * var(--onload-stagger-step, 30ms)
+    );
 }
 
-/* 渐进式动画延迟 */
-.onload-animation:nth-child(1) { animation-delay: 0ms; }
-.onload-animation:nth-child(2) { animation-delay: 30ms; }
-.onload-animation:nth-child(3) { animation-delay: 60ms; }
-.onload-animation:nth-child(4) { animation-delay: 90ms; }
-.onload-animation:nth-child(5) { animation-delay: 120ms; }
+/* 渐进式动画延迟：支持 sibling-index() 时按真实兄弟序号计算 */
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .onload-animation {
+        animation-delay: calc(
+            var(--content-delay, 0ms) +
+            (sibling-index() - 1) * var(--onload-stagger-step, 30ms)
+        );
+    }
+}
+
+/* 不支持 sibling-index() 时用 :nth-child 回退；超过第 5 个保持 0ms 延迟 */
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .onload-animation { --sibling-index: 1; }
+    .onload-animation:nth-child(2) { --sibling-index: 2; }
+    .onload-animation:nth-child(3) { --sibling-index: 3; }
+    .onload-animation:nth-child(4) { --sibling-index: 4; }
+    .onload-animation:nth-child(5) { --sibling-index: 5; }
+}
 
 /* --------------------------------------------------------------------------
    4. Navigation Progress Bar
@@ -114,4 +130,37 @@ html.is-animating .transition-swup-fade {
     opacity: 0;
     /* 提升到合成层：切页期间主线程忙碌时进度条仍由合成线程平滑推进 */
     will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   5. Reduced Motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .transition-main,
+    .transition-leaving,
+    .transition-swup-fade {
+        transition: none;
+    }
+
+    html.is-changing .transition-main,
+    html.is-animating .transition-main,
+    html.is-leaving .transition-main,
+    html.is-animating.is-leaving .transition-leaving,
+    html.is-changing .transition-swup-fade {
+        transition: none;
+    }
+
+    html.is-animating .transition-main,
+    html.is-animating.is-leaving .transition-leaving,
+    html.is-animating .transition-swup-fade {
+        opacity: 1;
+        transform: none;
+    }
+
+    .onload-animation {
+        opacity: 1;
+        animation: none;
+        animation-delay: 0ms;
+    }
 }

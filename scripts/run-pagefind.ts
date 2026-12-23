@@ -1,11 +1,13 @@
 // 在 astro build 之后运行 Pagefind。
-// 之前直接在 package.json 里写 `pagefind --site dist`，在 Cloudflare Pages（产物在
-// dist/client）上会索引出 /client/... 的假路径，并且索引输出到 dist/pagefind，
-// 根本不会随站点部署 —— 线上搜索一直是 404。这里对准真正的站点根目录再跑，
-// 索引会输出到 <root>/pagefind，随站点一起上传。
+// 索引必须输出到实际部署目录（Vercel/ESA 为 dist，Cloudflare Pages 为 dist/client）。
+// Vercel 适配器会额外生成 .vercel/output/static 副本，若存在则同步一份索引过去。
 
 import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, rmSync } from "node:fs";
+import path from "node:path";
 import { resolveSiteRoot } from "./site-root";
+
+const VERCEL_STATIC_DIR = ".vercel/output/static";
 
 const siteRoot = resolveSiteRoot();
 
@@ -14,4 +16,18 @@ const result = spawnSync("pagefind", ["--site", siteRoot], {
 	// Windows 下 .bin 里是 .cmd 包装，需要 shell 才能解析到
 	shell: process.platform === "win32",
 });
-process.exit(result.status ?? 1);
+if (result.status !== 0) {
+	process.exit(result.status ?? 1);
+}
+
+if (
+	existsSync(VERCEL_STATIC_DIR) &&
+	path.resolve(siteRoot) !== path.resolve(VERCEL_STATIC_DIR)
+) {
+	const pagefindOutput = path.join(siteRoot, "pagefind");
+	const vercelOutput = path.join(VERCEL_STATIC_DIR, "pagefind");
+	if (existsSync(pagefindOutput)) {
+		rmSync(vercelOutput, { recursive: true, force: true });
+		cpSync(pagefindOutput, vercelOutput, { recursive: true });
+	}
+}

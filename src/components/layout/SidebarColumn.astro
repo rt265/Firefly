@@ -43,7 +43,7 @@ const staticSideBarSide =
 
 {staticShown &&
 	(enable ? (
-		<div
+		<aside
 			id={staticId}
 			data-hide-sidebar-on-post={hideSidebarOnPostPage ? "true" : "false"}
 		>
@@ -55,7 +55,7 @@ const staticSideBarSide =
 					encrypted={encrypted}
 				/>
 			)}
-		</div>
+		</aside>
 	) : (
 		<div id={staticId} class="hidden"></div>
 	))}

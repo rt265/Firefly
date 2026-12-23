@@ -30,11 +30,22 @@ export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 		sorted[i].data.nextTitle = sorted[i - 1].data.title;
 	}
 	for (let i = 0; i < sorted.length - 1; i++) {
-		sorted[i].data.prevSlug = sorted[i + 1].id;
+		sorted[i].data.prevSlug = sorted[i + 1].data.slug || sorted[i + 1].id;
 		sorted[i].data.prevTitle = sorted[i + 1].data.title;
 	}
 
 	return sorted;
+}
+
+/**
+ * 仅按发布日期从新到旧排序（取消置顶优先），供 RSS / Atom feed 使用。
+ */
+export function sortPostsByPubDateDesc(
+	posts: CollectionEntry<"posts">[],
+): CollectionEntry<"posts">[] {
+	return posts.sort(
+		(a, b) => b.data.published.getTime() - a.data.published.getTime(),
+	);
 }
 export type PostForList = {
 	id: string;
@@ -269,13 +280,13 @@ export async function getRelatedPosts(
 		(p) => p.id !== currentPost.id && !p.data.password,
 	);
 
-	const currentTags = new Set(currentPost.data.tags || []);
+	const currentTags = new Set<string>(currentPost.data.tags || []);
 	const currentTokens = tokenizeTitle(currentPost.data.title);
 	const currentCategory = currentPost.data.category || "";
 	const now = Date.now();
 
 	const scored = candidates.map((post) => {
-		const postTags = new Set(post.data.tags || []);
+		const postTags = new Set<string>(post.data.tags || []);
 
 		// tagMatchScore (0-100)
 		const tagMatchScore = jaccardSimilarity(currentTags, postTags) * 100;

@@ -3,6 +3,7 @@ import { onMount, tick } from "svelte";
 import ClientPagination from "@/components/common/ClientPagination.svelte";
 import { formatTimezoneOffset } from "@/utils/date-utils";
 import { fetchMemos } from "@/utils/memos-adapter";
+import { DYNAMIC_HTML_CONFIG, setSafeHTML } from "@/utils/safe-html";
 import { registerDynamicGallery } from "./dynamic-gallery";
 import { registerDynamicInlineComments } from "./dynamic-inline-comments";
 
@@ -84,6 +85,7 @@ function updateUrl(clearHash = false) {
 }
 
 function applyFilters(resetPage = true) {
+	list?.classList.remove("page-feed-anchored");
 	const query = searchInput?.value.toLocaleLowerCase().trim() || "";
 	const year = yearSelect?.value || "all";
 	filtered = entries.filter(
@@ -118,7 +120,7 @@ function populateYears() {
 	}
 }
 
-function createItem(entry: DynamicData) {
+async function createItem(entry: DynamicData) {
 	if (!template) return null;
 	const fragment = template.content.cloneNode(true) as DocumentFragment;
 	const root = fragment.querySelector<HTMLElement>("[data-dynamic-entry]");
@@ -201,7 +203,7 @@ function createItem(entry: DynamicData) {
 	const content = root.querySelector<HTMLElement>("[data-dynamic-content]");
 	if (content) {
 		content.id = `${anchorId}-content`;
-		content.innerHTML = entry.html;
+		await setSafeHTML(content, entry.html, DYNAMIC_HTML_CONFIG);
 		for (const image of entry.images) {
 			const element = document.createElement("img");
 			element.src = image.src;
@@ -237,16 +239,25 @@ function createItem(entry: DynamicData) {
 	return fragment;
 }
 
+let renderToken = 0;
+
 async function renderItems(items: DynamicData[]) {
+	const token = ++renderToken;
 	await tick();
-	if (!list || !template) return;
-	list.replaceChildren();
+	if (token !== renderToken || !list || !template) return;
+	const nodes: DocumentFragment[] = [];
 	for (const entry of items) {
-		const item = createItem(entry);
-		if (item) list.append(item);
+		const item = await createItem(entry);
+		if (token !== renderToken) return;
+		if (item) nodes.push(item);
 	}
-	if (restoreAnchorAfterRender) {
+	const shouldRestoreAnchor = restoreAnchorAfterRender;
+	if (shouldRestoreAnchor) {
 		restoreAnchorAfterRender = false;
+		list.classList.add("page-feed-anchored");
+	}
+	list.replaceChildren(...nodes);
+	if (shouldRestoreAnchor) {
 		const target = document.getElementById(
 			decodeURIComponent(window.location.hash.slice(1)),
 		);
@@ -255,6 +266,7 @@ async function renderItems(items: DynamicData[]) {
 }
 
 function goToPage(page: number) {
+	list.classList.remove("page-feed-anchored");
 	currentPage = page;
 	updateUrl(true);
 	document

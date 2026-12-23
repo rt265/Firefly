@@ -49,7 +49,7 @@ const description =
       <div class="mb-4">
         <div class="page-heading">
           <div class="page-icon" aria-hidden="true">
-            <Icon name="material-symbols:bookmarks" />
+            <Icon name="tabler:bookmarks" />
           </div>
           <div>
             <h2>{title}</h2>
@@ -64,14 +64,14 @@ const description =
             {/* 搜索框 */}
             <div class="relative mb-3">
               <Icon
-                name="material-symbols:search"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
+                name="tabler:search"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 text-lg pointer-events-none"
               />
               <input
                 type="text"
                 data-search
                 placeholder={i18n(I18nKey.searchBooknav)}
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-black/60 dark:placeholder-white/60 focus:border-(--primary-ink) focus:ring-1 focus:ring-(--primary-ink) outline-none transition-all duration-200 text-sm"
               />
             </div>
 
@@ -104,7 +104,7 @@ const description =
                     {group.icon && (
                       <Icon
                         name={group.icon}
-                        class="text-(--primary) text-xl shrink-0"
+                        class="text-(--primary-ink) text-xl shrink-0"
                       />
                     )}
                     <div class="flex items-baseline gap-2 min-w-0">
@@ -130,7 +130,7 @@ const description =
                         data-title={item.title.toLowerCase()}
                         data-desc={(item.desc || "").toLowerCase()}
                         data-domain={item.domain.toLowerCase()}
-                        class="booknav-card group flex items-center gap-3 p-3 rounded-xl border border-(--line-divider) hover:border-(--primary) hover:bg-(--card-bg) transition-all duration-300 hover:shadow-lg relative overflow-hidden"
+                        class="booknav-card group flex items-center gap-3 p-3 rounded-xl border border-(--line-divider) hover:border-(--primary-ink) hover:bg-(--card-bg) transition-all duration-300 hover:shadow-lg relative overflow-hidden"
                       >
                         {/* 背景装饰 - 仅悬停显示 */}
                         <div class="absolute inset-0 bg-(--primary) opacity-0 group-hover:opacity-5 transition-opacity duration-300 pointer-events-none" />
@@ -163,13 +163,13 @@ const description =
 
                         {/* 外部链接图标 - 固定在卡片右上角 */}
                         <Icon
-                          name="material-symbols:arrow-outward-rounded"
-                          class="absolute top-3 right-3 text-(--primary) text-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+                          name="tabler:external-link"
+                          class="absolute top-3 right-3 text-(--primary-ink) text-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
                         />
 
                         {/* 内容 */}
                         <div class="grow min-w-0 flex flex-col justify-center">
-                          <div class="font-bold text-base text-neutral-900 dark:text-neutral-100 group-hover:text-(--primary) transition-colors truncate pr-4">
+                          <div class="font-bold text-base text-neutral-900 dark:text-neutral-100 group-hover:text-(--primary-ink) transition-colors truncate pr-4">
                             {item.title}
                           </div>
                           <div class="text-sm text-neutral-500 dark:text-neutral-400 truncate">
@@ -184,14 +184,14 @@ const description =
             </div>
 
             {/* 搜索无结果提示 */}
-            <div class="booknav-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
-              <Icon name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
+            <div class="booknav-empty hidden flex-col items-center justify-center py-12 text-neutral-500 dark:text-neutral-400">
+              <Icon name="tabler:search-off" class="text-4xl mb-3" />
               <div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
             </div>
           </booknav-list>
         ) : (
-          <div class="flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
-            <Icon name="material-symbols:bookmarks" class="text-6xl mb-4 opacity-50" />
+          <div class="flex flex-col items-center justify-center py-16 text-neutral-500 dark:text-neutral-400">
+            <Icon name="tabler:bookmarks" class="text-6xl mb-4 opacity-50" />
             <p class="text-lg">{i18n(I18nKey.booknavEmpty)}</p>
           </div>
         )

@@ -115,7 +115,7 @@ function onKeydown(event: KeyboardEvent) {
         inputmode="numeric"
         maxlength={digits}
         aria-label={label}
-        class="focus-ring-inset w-full h-full rounded-(--radius-large) bg-transparent text-center font-bold text-(--primary)"
+        class="focus-ring-inset w-full h-full rounded-(--radius-large) bg-transparent text-center font-bold text-(--primary-ink)"
         oninput={onInput}
         onkeydown={onKeydown}
         onblur={close}
@@ -127,7 +127,7 @@ function onKeydown(event: KeyboardEvent) {
       aria-label={label}
       title={label}
       class="w-11 h-11 flex items-center justify-center cursor-pointer transition-colors duration-150
-             text-neutral-700 dark:text-neutral-300 hover:text-(--primary)"
+             text-neutral-700 dark:text-neutral-300 hover:text-(--primary-ink)"
       onclick={open}
     >
       <svg class="w-11 h-11" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
@@ -141,7 +141,7 @@ function onKeydown(event: KeyboardEvent) {
     inputmode="numeric"
     maxlength={digits}
     aria-label={label}
-    class="outline-hidden h-7 p-0 border-b-2 border-(--primary) bg-transparent text-center text-base font-bold text-(--primary)"
+    class="outline-hidden h-7 p-0 border-b-2 border-(--primary) bg-transparent text-center text-base font-bold text-(--primary-ink)"
     style={`width: ${digits + 0.5}ch`}
     oninput={onInput}
     onkeydown={onKeydown}
@@ -152,7 +152,7 @@ function onKeydown(event: KeyboardEvent) {
     type="button"
     aria-label={label}
     title={label}
-    class="h-11 p-0 flex items-center justify-center cursor-pointer text-base font-bold text-(--primary)"
+    class="h-11 p-0 flex items-center justify-center cursor-pointer text-base font-bold text-(--primary-ink)"
     style={`width: ${digits + 0.5}ch`}
     onclick={open}
   >

@@ -50,7 +50,7 @@ function goToPage(page: number) {
     <div class="mobile-pagination items-center gap-3">
       <button
         type="button"
-        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
         onclick={() => goToPage(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label={i18n(I18nKey.paginationPrev)}
@@ -66,7 +66,7 @@ function goToPage(page: number) {
 
       <button
         type="button"
-        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
         onclick={() => goToPage(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label={i18n(I18nKey.paginationNext)}
@@ -79,7 +79,7 @@ function goToPage(page: number) {
     <div class="desktop-pagination items-center gap-3">
       <button
         type="button"
-        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
         onclick={() => goToPage(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label={i18n(I18nKey.paginationPrev)}
@@ -94,7 +94,7 @@ function goToPage(page: number) {
           <button
             type="button"
             class="rounded-(--radius-large) overflow-hidden w-11 h-11 flex items-center justify-center font-bold {pageItem === currentPage
-              ? 'bg-(--primary) text-white dark:text-black/70'
+              ? 'bg-(--primary) text-(--on-primary)'
               : 'btn-card active:scale-[0.85] text-neutral-700 dark:text-neutral-300'}"
             onclick={() => goToPage(pageItem as number)}
             aria-label="{String(pageItem)}"
@@ -107,7 +107,7 @@ function goToPage(page: number) {
 
       <button
         type="button"
-        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
         onclick={() => goToPage(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label={i18n(I18nKey.paginationNext)}

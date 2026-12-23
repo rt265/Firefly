@@ -163,7 +163,7 @@ body.immersive-reading #post-container {
 }
 .immersive-toc-toggle:hover {
 	background: var(--btn-card-bg-hover);
-	color: var(--primary);
+	color: var(--primary-ink);
 }
 
 .immersive-toc .toc-scroll-container {

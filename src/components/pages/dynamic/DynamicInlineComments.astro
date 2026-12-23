@@ -12,10 +12,10 @@ const { src } = Astro.props;
 
 <dynamic-inline-comments class="page-inline-comments" data-src={src}>
 	<button type="button" class="page-comment-toggle btn-plain" data-comment-toggle>
-		<Icon name="material-symbols:chat-bubble-outline-rounded" />
+		<Icon name="tabler:message-circle" />
 		<span>{i18n(I18nKey.comments)}</span>
 		<Icon
-			name="material-symbols:expand-more-rounded"
+			name="tabler:chevron-compact-down"
 			class="page-comment-chevron"
 		/>
 	</button>

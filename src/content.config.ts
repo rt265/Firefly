@@ -5,6 +5,7 @@ import { type ZodType, z } from "astro/zod";
 
 type PostData = {
 	title: string;
+	slug: string;
 	published: Date;
 	updated?: Date;
 	draft: boolean;
@@ -63,8 +64,9 @@ const postsCollection: ContentCollection<PostData> = defineCollection({
 	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
 	schema: z.object({
 		title: z.string(),
-		published: z.date(),
-		updated: z.date().optional(),
+		slug: z.string().optional().default(""),
+		published: z.coerce.date(),
+		updated: z.coerce.date().optional(),
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),

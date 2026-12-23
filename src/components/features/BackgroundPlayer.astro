@@ -26,7 +26,7 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 				id="bg-player-overlay"
 				class="absolute inset-0 z-15 overflow-hidden pointer-events-none transition-opacity duration-500 ease-in-out opacity-0"
 			>
-				<video id="bg-player-video" preload="auto" playsinline class="size-full object-cover"></video>
+				<video id="bg-player-video" preload="metadata" playsinline aria-hidden="true" class="size-full object-cover"></video>
 			</div>
 
 			<div id="bg-player-controls" class="absolute bottom-4 left-4 z-30 flex items-center gap-1.5 group">
@@ -37,7 +37,7 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 						title={tPrev}
 						aria-label={tPrev}
 					>
-						<Icon name="material-symbols:skip-previous-rounded" class="text-[1rem]" />
+						<Icon name="tabler:player-skip-back-filled" class="text-[1rem]" />
 					</button>
 				)}
 
@@ -48,7 +48,7 @@ const tLoadError = i18n(I18nKey.videoLoadError);
 						title={tNext}
 						aria-label={tNext}
 					>
-						<Icon name="material-symbols:skip-next-rounded" class="text-[1rem]" />
+						<Icon name="tabler:player-skip-forward-filled" class="text-[1rem]" />
 					</button>
 				)}
 			</div>

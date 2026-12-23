@@ -142,6 +142,12 @@ export default defineConfig({
 			updateHead: true,
 			updateBodyClass: false,
 			globalInstance: true,
+			// 排除非 HTML 资源链接（如 PGP 公钥 .asc、PDF、压缩包等），
+			// 避免 Swup 将其当作页面导航并替换容器内容导致样式丢失。
+			// 使用 RegExp 数组，Swup 序列化时无需通过 new Function 还原（兼容 CSP）。
+			ignore: [
+				/\.(?:asc|gpg|pub|key|pbs|pdf|zip|tar|gz|tgz|7z|rar)(?:[?#].*)?$/i,
+			],
 			// 滚动相关配置优化
 			resolveUrl: (url) => url,
 			animateHistoryBrowsing: false,
@@ -152,6 +158,7 @@ export default defineConfig({
 		}),
 		icon({
 			include: {
+				tabler: ["*"],
 				"material-symbols": ["*"],
 				"fa7-brands": ["*"],
 				"fa7-regular": ["*"],
@@ -286,6 +293,8 @@ export default defineConfig({
 		mdx(),
 	],
 	markdown: {
+		// 代码高亮由 astro-expressive-code 接管，关闭 Astro 默认的 Shiki
+		syntaxHighlight: false,
 		processor: unified({
 			remarkPlugins: [
 				remarkPackageManagers,
@@ -306,7 +315,7 @@ export default defineConfig({
 				[remarkPlantuml, plantumlConfig],
 			],
 			rehypePlugins: [
-				rehypeKatex,
+				[rehypeKatex, { strict: "ignore" }],
 				[rehypeCallouts, { theme: siteConfig.post.rehypeCallouts.theme }],
 				rehypeSlug,
 				[rehypeCodeGroup, { assets: "none", labelResolver: fullEmojiResolver }],

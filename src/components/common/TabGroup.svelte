@@ -51,8 +51,7 @@ $effect(() => {
 	<div class="code-group-tabs" role="tablist">
 		{#each tabs as label, i}
 			<button
-				class="code-group-tab"
-				class:active={i === active}
+				class={["code-group-tab", { "active": i === active }]}
 				role="tab"
 				aria-selected={i === active}
 				onclick={() => (active = i)}
@@ -90,10 +89,10 @@ $effect(() => {
 			border-color var(--duration-normal) var(--ease-standard);
 	}
 	.code-group-tab:hover {
-		color: var(--primary);
+		color: var(--primary-ink);
 	}
 	.code-group-tab.active {
-		color: var(--primary);
+		color: var(--primary-ink);
 		border-bottom-color: var(--primary);
 	}
 </style>

@@ -5,11 +5,14 @@ interface Props {
 	path: string;
 }
 
+const normalizedPath =
+	Astro.props.path === "/" ? "/" : `${Astro.props.path.replace(/\/+$/, "")}/`;
+
 const config = {
 	...commentConfig.artalk,
 	el: "#artalk",
 	site: siteConfig.title,
-	pageKey: Astro.props.path,
+	pageKey: normalizedPath,
 	dark: "html.dark",
 	pageTitle: "",
 	...(commentConfig.artalk?.visitorCount ? { pageview: true } : {}),
@@ -18,37 +21,69 @@ const config = {
 <!-- Artalk -->
 <div class="relative w-full">
     <!-- 挂载点 -->
-    <div id="artalk" style="--at-color-main: var(--primary); --at-color-bg: var(--card-bg); --at-color-border: var(--line-divider);"></div>
+    <div id="artalk" style="--at-color-main: var(--primary-ink); --at-color-bg: var(--card-bg); --at-color-border: var(--line-divider);"></div>
 
     <!-- 引入 Artalk 样式 -->
     <link rel="stylesheet" href="https://unpkg.com/artalk/dist/Artalk.css"/>
 
+    <!-- 官方 dist 为 UMD 产物，无 ESM 导出，需以经典脚本加载后读取全局变量 -->
+    <script is:inline src="https://unpkg.com/artalk/dist/Artalk.js"></script>
+
     <!-- 脚本逻辑 -->
     <script type="module" is:inline define:vars={{config}}>
-        import Artalk from 'https://unpkg.com/artalk/dist/Artalk.mjs';
         const requestedPath = new URLSearchParams(window.location.search).get("path");
-        const effectiveConfig = requestedPath
-            ? { ...config, pageKey: requestedPath }
+        const normalizedRequestedPath = requestedPath
+            ? requestedPath === "/"
+                ? "/"
+                : `${requestedPath.replace(/\/+$/, "")}/`
+            : null;
+        const effectiveConfig = normalizedRequestedPath
+            ? { ...config, pageKey: normalizedRequestedPath }
             : config;
 
-        // 初始化 Artalk
-        const artalk = Artalk.init(effectiveConfig);
-
-        // 深色模式
-        function updateTheme() {
-            const isDark = document.documentElement.classList.contains('dark');
-            artalk.setDarkMode(isDark);
+        // 上方的 UMD 脚本在 Swup 切页时会被 @swup/scripts-plugin 重新插入一遍，
+        // 动态插入的外链脚本与模块脚本之间没有执行顺序保证，模块脚本可能先跑，
+        // 此时 window.Artalk 还未就绪，故需等待其加载完成后再初始化
+        function waitForArtalk(timeout = 20000) {
+            if (window.Artalk) return Promise.resolve(window.Artalk);
+            return new Promise((resolve, reject) => {
+                const startedAt = Date.now();
+                const timer = setInterval(() => {
+                    if (window.Artalk) {
+                        clearInterval(timer);
+                        resolve(window.Artalk);
+                    } else if (Date.now() - startedAt >= timeout) {
+                        clearInterval(timer);
+                        reject(new Error("Artalk 脚本加载超时，请检查网络或 CDN 是否可用"));
+                    }
+                }, 50);
+            });
         }
 
-        updateTheme();
+        waitForArtalk()
+            .then((Artalk) => {
+                // 初始化 Artalk
+                const artalk = Artalk.init(effectiveConfig);
 
-        const observer = new MutationObserver((_mutations) => {
-            updateTheme();
-        });
+                // 深色模式
+                function updateTheme() {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    artalk.setDarkMode(isDark);
+                }
 
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['class'],
-        });
+                updateTheme();
+
+                const observer = new MutationObserver((_mutations) => {
+                    updateTheme();
+                });
+
+                observer.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['class'],
+                });
+            })
+            .catch((error) => {
+                console.error("[Artalk] 初始化失败:", error);
+            });
     </script>
 </div>

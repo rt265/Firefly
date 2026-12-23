@@ -191,7 +191,6 @@ let cardSettingsIsDefault = $derived(
 		(!isCardFollowThemeSwitchable ||
 			cardFollowThemeEnabled === defaultCardFollowThemeEnabled),
 );
-
 const hasAnyContent = $derived(
 	showThemeColor ||
 		isWallpaperSwitchable ||
@@ -226,19 +225,19 @@ let visibleTabs = $derived.by(() => {
 	if (hasAppearanceTab)
 		tabs.push({
 			key: "appearance",
-			icon: "material-symbols:palette",
+			icon: "tabler:palette-filled",
 			label: i18n(I18nKey.settingsTabAppearance),
 		});
 	if (hasWallpaperTab)
 		tabs.push({
 			key: "wallpaper",
-			icon: "material-symbols:wallpaper",
+			icon: "tabler:photo-alt",
 			label: i18n(I18nKey.settingsTabWallpaper),
 		});
 	if (hasEffectsTab)
 		tabs.push({
 			key: "effects",
-			icon: "mdi:flower-poppy",
+			icon: "tabler:flower-filled",
 			label: i18n(I18nKey.settingsTabEffects),
 		});
 	return tabs;
@@ -579,7 +578,9 @@ onMount(() => {
 // 监听布局变化事件
 onMount(() => {
 	const handleCustomEvent = (event: Event) => {
-		const customEvent = event as CustomEvent<{ layout: "list" | "grid" }>;
+		const customEvent = event as CustomEvent<{
+			layout: "list" | "grid";
+		}>;
 		currentLayout = customEvent.detail.layout;
 	};
 
@@ -662,403 +663,582 @@ $effect(() => {
 </script>
 
 {#if hasAnyContent}
-<div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-3 pt-0 pb-3 max-h-[80vh] overflow-y-auto custom-scrollbar" data-floating-panel data-floating-panel-trigger="display-settings-switch" inert aria-hidden="true">
-	<!-- Tab Bar -->
-	{#if showTabBar}
-	<div class="flex gap-1 border-b border-black/5 dark:border-white/10 pt-3 pb-1 mb-3">
-		{#each visibleTabs as tab (tab.key)}
-			<button
-				class="focus-ring-inset flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium transition-colors rounded-lg min-w-0
-					{activeTab === tab.key
-						? 'bg-(--btn-plain-bg-hover) text-(--primary)'
-						: 'text-gray-500 dark:text-gray-400 hover:bg-(--btn-plain-bg-hover) hover:text-gray-700 dark:hover:text-gray-300'}"
-				onclick={() => activeTab = tab.key}
+	<div
+		id="display-setting"
+		class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-3 pt-0 pb-3 max-h-[80vh] overflow-y-auto custom-scrollbar"
+		data-floating-panel
+		data-floating-panel-trigger="display-settings-switch"
+		inert
+		aria-hidden="true"
+	>
+		<!-- Tab Bar -->
+		{#if showTabBar}
+			<div
+				class="flex gap-1 border-b border-black/5 dark:border-white/10 pt-3 pb-1 mb-3"
 			>
-				<Icon icon={tab.icon} class="text-[1.5rem] shrink-0"></Icon>
-				<span class="truncate">{tab.label}</span>
-			</button>
-		{/each}
-	</div>
-	{/if}
-
-	<!-- Appearance Tab: Theme Color + Layout -->
-	{#if activeTab === "appearance"}
-		<!-- Theme Color Section -->
-		{#if showThemeColor}
-		<div class="">
-			<div class="section-title">
-				{i18n(I18nKey.themeColor)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={hue === defaultHue} class:pointer-events-none={hue === defaultHue}
-						disabled={hue === defaultHue} aria-hidden={hue === defaultHue ? "true" : undefined} onclick={resetHue}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-				<div id="hueValue" class="transition bg-(--btn-regular-bg) rounded-md flex justify-center
-				font-bold items-center text-(--btn-content)">
-					{hue}
-				</div>
-			</div>
-			<div class="hue-slider-shell w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-md select-none">
-				<input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" bind:value={hue}
-					   class="slider" id="colorSlider" step="5" style="width: 100%">
-			</div>
-		</div>
-		{/if}
-
-		<!-- Layout Switch Section -->
-		{#if allowLayoutSwitch}
-		<div class="">
-			<div class="section-title">
-				{i18n(I18nKey.postListLayout)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={currentLayout === effectiveDefaultLayout} class:pointer-events-none={currentLayout === effectiveDefaultLayout}
-						disabled={currentLayout === effectiveDefaultLayout} aria-hidden={currentLayout === effectiveDefaultLayout ? "true" : undefined} onclick={resetLayout}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<div class="flex gap-2">
-				<button
-					aria-label={i18n(I18nKey.postListLayoutList)}
-					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={currentLayout !== 'list'}
-					class:bg-(--btn-regular-bg-hover)={currentLayout === 'list'}
-					disabled={isSwitching}
-					onclick={switchLayout}
-					title={i18n(I18nKey.postListLayoutList)}
-				>
-					<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-						<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
-					</svg>
-					<span class="text-xs font-medium">{i18n(I18nKey.postListLayoutList)}</span>
-				</button>
-				<button
-					aria-label={i18n(I18nKey.postListLayoutGrid)}
-					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={currentLayout !== 'grid'}
-					class:bg-(--btn-regular-bg-hover)={currentLayout === 'grid'}
-					disabled={isSwitching}
-					onclick={switchLayout}
-					title={i18n(I18nKey.postListLayoutGrid)}
-				>
-					<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-						<path d="M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z"/>
-					</svg>
-					<span class="text-xs font-medium">{i18n(I18nKey.postListLayoutGrid)}</span>
-				</button>
-			</div>
-		</div>
-		{/if}
-
-		<!-- Card Settings Section -->
-		{#if isCardBorderSwitchable || isCardFollowThemeSwitchable}
-		<div>
-			<div class="section-title">
-				{i18n(I18nKey.cardSettings)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={cardSettingsIsDefault} class:pointer-events-none={cardSettingsIsDefault}
-						disabled={cardSettingsIsDefault} aria-hidden={cardSettingsIsDefault ? "true" : undefined} onclick={resetCardSettings}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<div class="space-y-1">
-				{#if isCardBorderSwitchable}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={cardBorderEnabled}
-					onclick={toggleCardBorderEnabled}
-				>
-					<Icon icon="material-symbols:border-outer-rounded" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.cardBorder)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={cardBorderEnabled}
-						 class:bg-(--btn-regular-bg-active)={!cardBorderEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!cardBorderEnabled}
-							 class:left-5={cardBorderEnabled}></div>
-					</div>
-				</button>
-				{/if}
-				{#if isCardFollowThemeSwitchable}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={cardFollowThemeEnabled}
-					onclick={toggleCardFollowThemeEnabled}
-				>
-					<Icon icon="material-symbols:palette" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.cardFollowTheme)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={cardFollowThemeEnabled}
-						 class:bg-(--btn-regular-bg-active)={!cardFollowThemeEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!cardFollowThemeEnabled}
-							 class:left-5={cardFollowThemeEnabled}></div>
-					</div>
-				</button>
-				{/if}
-			</div>
-		</div>
-		{/if}
-	{/if}
-
-	<!-- Wallpaper Tab: Mode + Overlay + Banner Settings -->
-	{#if activeTab === "wallpaper"}
-		<!-- Wallpaper Mode Section -->
-		{#if isWallpaperSwitchable}
-		<div>
-			<div class="section-title">
-				{i18n(I18nKey.wallpaperMode)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={wallpaperMode === defaultWallpaperMode} class:pointer-events-none={wallpaperMode === defaultWallpaperMode}
-						disabled={wallpaperMode === defaultWallpaperMode} aria-hidden={wallpaperMode === defaultWallpaperMode ? "true" : undefined} onclick={resetWallpaperMode}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<div class="grid grid-cols-2 gap-2">
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={wallpaperMode !== WALLPAPER_BANNER}
-					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_BANNER}
-					onclick={() => switchWallpaperMode(WALLPAPER_BANNER)}
-				>
-					<Icon icon="material-symbols:image-outline" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperBannerMode)}</span>
-				</button>
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={wallpaperMode !== WALLPAPER_FULLSCREEN}
-					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_FULLSCREEN}
-					onclick={() => switchWallpaperMode(WALLPAPER_FULLSCREEN)}
-				>
-					<Icon icon="material-symbols:wallpaper" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperFullscreenMode)}</span>
-				</button>
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={wallpaperMode !== WALLPAPER_OVERLAY}
-					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_OVERLAY}
-					onclick={() => switchWallpaperMode(WALLPAPER_OVERLAY)}
-				>
-					<Icon icon="material-symbols:full-coverage-outline-rounded" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperOverlayMode)}</span>
-				</button>
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={wallpaperMode !== WALLPAPER_NONE}
-					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_NONE}
-					onclick={() => switchWallpaperMode(WALLPAPER_NONE)}
-				>
-					<Icon icon="material-symbols:hide-image-outline" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperNoneMode)}</span>
-				</button>
-			</div>
-		</div>
-		{/if}
-
-		<!-- Fullscreen Layout Section -->
-		{#if isFullscreenLayoutSwitchable}
-		<div>
-			<div class="section-title">
-				{i18n(I18nKey.fullscreenLayout)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={fullscreenLayout === defaultFullscreenLayout} class:pointer-events-none={fullscreenLayout === defaultFullscreenLayout}
-						disabled={fullscreenLayout === defaultFullscreenLayout} aria-hidden={fullscreenLayout === defaultFullscreenLayout ? "true" : undefined} onclick={resetFullscreenLayout}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<div class="grid grid-cols-2 gap-2">
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={fullscreenLayout !== "classic"}
-					class:bg-(--btn-regular-bg-hover)={fullscreenLayout === "classic"}
-					onclick={() => switchFullscreenLayout("classic")}
-				>
-					<Icon icon="material-symbols:view-day-outline" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.fullscreenClassicLayout)}</span>
-				</button>
-				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
-					class:opacity-60={fullscreenLayout !== "hero"}
-					class:bg-(--btn-regular-bg-hover)={fullscreenLayout === "hero"}
-					onclick={() => switchFullscreenLayout("hero")}
-				>
-					<Icon icon="material-symbols:desktop-landscape-outline-rounded" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-xs font-medium">{i18n(I18nKey.fullscreenHeroLayout)}</span>
-				</button>
-			</div>
-		</div>
-		{/if}
-
-		<!-- Overlay Settings Section（全屏壁纸模式也复用 overlay 的透明/模糊/卡片透明度设置） -->
-		{#if (wallpaperMode === WALLPAPER_OVERLAY || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "hero")) && hasOverlaySettings && hasVisibleOverlaySlider}
-		<div class="">
-			<div class="section-title">
-				{i18n(I18nKey.overlaySettings)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={overlaySettingsIsDefault} class:pointer-events-none={overlaySettingsIsDefault}
-						disabled={overlaySettingsIsDefault} aria-hidden={overlaySettingsIsDefault ? "true" : undefined} onclick={resetOverlaySettings}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<div class="space-y-2">
-				{#each overlaySliderItems as item (item.key)}
-					{#if item.enabled}
-						<div class="rounded-md bg-(--btn-regular-bg) p-2">
-							<div class="flex items-center justify-between mb-1">
-								<span class="text-xs font-medium text-(--btn-content) opacity-80">{item.label}</span>
-								<span class="text-xs text-(--btn-content)">{item.displayValue}</span>
-							</div>
-							<input
-								aria-label={item.ariaLabel}
-								type="range"
-								min={item.min}
-								max={item.max}
-								step={item.step}
-								value={item.value}
-								oninput={(e) => item.onValueChange(Number((e.currentTarget as HTMLInputElement).value))}
-								class="slider w-full overlay-slider"
-							/>
-						</div>
-					{/if}
+				{#each visibleTabs as tab (tab.key)}
+					<button
+						class="focus-ring-inset flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium transition-colors rounded-lg min-w-0
+					{activeTab === tab.key
+							? 'bg-(--btn-plain-bg-hover) text-(--primary-ink)'
+							: 'text-gray-500 dark:text-gray-400 hover:bg-(--btn-plain-bg-hover) hover:text-gray-700 dark:hover:text-gray-300'}"
+						onclick={() => (activeTab = tab.key)}
+					>
+						<Icon icon={tab.icon} class="text-[1.5rem] shrink-0"
+						></Icon>
+						<span class="truncate">{tab.label}</span>
+					</button>
 				{/each}
 			</div>
-		</div>
 		{/if}
 
-		<!-- Banner Settings Section -->
-		{#if (wallpaperMode === WALLPAPER_BANNER || wallpaperMode === WALLPAPER_FULLSCREEN) && hasBannerSettings}
-		<div class="">
-			<div class="section-title">
-				{i18n(I18nKey.wallpaperSettings)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={bannerSettingsIsDefault} class:pointer-events-none={bannerSettingsIsDefault}
-						disabled={bannerSettingsIsDefault} aria-hidden={bannerSettingsIsDefault ? "true" : undefined} onclick={resetBannerSettings}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
+		<!-- Appearance Tab: Theme Color + Layout -->
+		{#if activeTab === "appearance"}
+			<!-- Theme Color Section -->
+			{#if showThemeColor}
+				<div class="">
+					<div class="section-title">
+						{i18n(I18nKey.themeColor)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": hue === defaultHue, "pointer-events-none": hue === defaultHue }]}
+							disabled={hue === defaultHue}
+							aria-hidden={hue === defaultHue
+								? "true"
+								: undefined}
+							onclick={resetHue}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+						<div
+							id="hueValue"
+							class="transition bg-(--btn-regular-bg) rounded-md flex justify-center
+				font-bold items-center text-(--btn-content)"
+						>
+							{hue}
+						</div>
 					</div>
-				</button>
-			</div>
-			<div class="space-y-1">
-				<!-- Banner Title Switch -->
-				{#if isBannerTitleSwitchable}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={bannerTitleEnabled}
-					onclick={toggleBannerTitleEnabled}
-				>
-					<Icon icon="material-symbols:titlecase-rounded" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.wallpaperTitle)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={bannerTitleEnabled}
-						 class:bg-(--btn-regular-bg-active)={!bannerTitleEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!bannerTitleEnabled}
-							 class:left-5={bannerTitleEnabled}></div>
+					<div
+						class="hue-slider-shell w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-md select-none"
+					>
+						<input
+							aria-label={i18n(I18nKey.themeColor)}
+							type="range"
+							min="0"
+							max="360"
+							bind:value={hue}
+							class="slider"
+							id="colorSlider"
+							step="5"
+							style="width: 100%"
+						/>
 					</div>
-				</button>
-				{/if}
-				<!-- Banner Carousel Switch -->
-				{#if isBannerCarouselSwitchable}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={bannerCarouselEnabled}
-					onclick={toggleBannerCarouselEnabled}
-				>
-					<Icon icon="material-symbols:view-carousel-outline" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.wallpaperCarousel)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={bannerCarouselEnabled}
-						 class:bg-(--btn-regular-bg-active)={!bannerCarouselEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!bannerCarouselEnabled}
-							 class:left-5={bannerCarouselEnabled}></div>
-					</div>
-				</button>
-				{/if}
-				<!-- Waves Animation Switch（横幅模式和 classic 全屏模式） -->
-				{#if isWavesSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={wavesEnabled}
-					onclick={toggleWavesEnabled}
-				>
-					<Icon icon="material-symbols:airwave-rounded" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.wavesAnimation)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={wavesEnabled}
-						 class:bg-(--btn-regular-bg-active)={!wavesEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!wavesEnabled}
-							 class:left-5={wavesEnabled}></div>
-					</div>
-				</button>
-				{/if}
-				<!-- Gradient Transition Switch（横幅模式和 classic 全屏模式） -->
-				{#if isGradientSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
-				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-					class:bg-(--btn-regular-bg-hover)={gradientEnabled}
-					onclick={toggleGradientEnabled}
-				>
-					<Icon icon="material-symbols:gradient" class="text-[1.25rem] shrink-0"></Icon>
-					<span class="text-sm flex-1">{i18n(I18nKey.gradientTransition)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-						 class:bg-(--primary)={gradientEnabled}
-						 class:bg-(--btn-regular-bg-active)={!gradientEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-							 class:left-0.5={!gradientEnabled}
-							 class:left-5={gradientEnabled}></div>
-					</div>
-				</button>
-				{/if}
-			</div>
-		</div>
-		{/if}
-	{/if}
-
-	<!-- Effects Tab: Sakura -->
-	{#if activeTab === "effects"}
-		{#if isSakuraSwitchable}
-		<div class="">
-			<div class="section-title">
-				{i18n(I18nKey.effectsSettings)}
-				<button aria-label="Reset to Default" class="btn-regular rounded-md active:scale-90"
-						class:opacity-0={sakuraEnabled === defaultSakuraEnabled} class:pointer-events-none={sakuraEnabled === defaultSakuraEnabled}
-						disabled={sakuraEnabled === defaultSakuraEnabled} aria-hidden={sakuraEnabled === defaultSakuraEnabled ? "true" : undefined}
-						onclick={() => { sakuraEnabled = defaultSakuraEnabled; setSakuraEnabled(defaultSakuraEnabled); }}>
-					<div class="text-(--btn-content)">
-						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
-					</div>
-				</button>
-			</div>
-			<button
-				class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
-				class:bg-(--btn-regular-bg-hover)={sakuraEnabled}
-				onclick={toggleSakuraEnabled}
-			>
-				<Icon icon="mdi:flower-poppy" class="text-[1.25rem] shrink-0"></Icon>
-				<span class="text-sm flex-1">{i18n(I18nKey.sakuraEffect)}</span>
-				<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
-					 class:bg-(--primary)={sakuraEnabled}
-					 class:bg-(--btn-regular-bg-active)={!sakuraEnabled}>
-					<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
-						 class:left-0.5={!sakuraEnabled}
-						 class:left-5={sakuraEnabled}></div>
 				</div>
-			</button>
-		</div>
+			{/if}
+
+			<!-- Layout Switch Section -->
+			{#if allowLayoutSwitch}
+				<div class="">
+					<div class="section-title">
+						{i18n(I18nKey.postListLayout)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": currentLayout === effectiveDefaultLayout, "pointer-events-none": currentLayout === effectiveDefaultLayout }]}
+							disabled={currentLayout === effectiveDefaultLayout}
+							aria-hidden={currentLayout ===
+							effectiveDefaultLayout
+								? "true"
+								: undefined}
+							onclick={resetLayout}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="flex gap-2">
+						<button
+							aria-label={i18n(I18nKey.postListLayoutList)}
+							class={["flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": currentLayout !== "list", "bg-(--btn-regular-bg-hover)": currentLayout === "list" }]}
+							disabled={isSwitching}
+							onclick={switchLayout}
+							title={i18n(I18nKey.postListLayoutList)}
+						>
+							<svg
+								class="w-4 h-4"
+								fill="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"
+								/>
+							</svg>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.postListLayoutList)}</span
+							>
+						</button>
+						<button
+							aria-label={i18n(I18nKey.postListLayoutGrid)}
+							class={["flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": currentLayout !== "grid", "bg-(--btn-regular-bg-hover)": currentLayout === "grid" }]}
+							disabled={isSwitching}
+							onclick={switchLayout}
+							title={i18n(I18nKey.postListLayoutGrid)}
+						>
+							<svg
+								class="w-4 h-4"
+								fill="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									d="M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z"
+								/>
+							</svg>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.postListLayoutGrid)}</span
+							>
+						</button>
+					</div>
+				</div>
+			{/if}
+
+			<!-- Card Settings Section -->
+			{#if isCardBorderSwitchable || isCardFollowThemeSwitchable}
+				<div>
+					<div class="section-title">
+						{i18n(I18nKey.cardSettings)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": cardSettingsIsDefault, "pointer-events-none": cardSettingsIsDefault }]}
+							disabled={cardSettingsIsDefault}
+							aria-hidden={cardSettingsIsDefault
+								? "true"
+								: undefined}
+							onclick={resetCardSettings}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="space-y-1">
+						{#if isCardBorderSwitchable}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": cardBorderEnabled }]}
+								onclick={toggleCardBorderEnabled}
+							>
+								<Icon
+									icon="tabler:border-outer"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.cardBorder)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": cardBorderEnabled, "bg-(--btn-regular-bg-active)": !cardBorderEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", cardBorderEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !cardBorderEnabled, "left-5": cardBorderEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+						{#if isCardFollowThemeSwitchable}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": cardFollowThemeEnabled }]}
+								onclick={toggleCardFollowThemeEnabled}
+							>
+								<Icon
+									icon="tabler:palette-filled"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.cardFollowTheme)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": cardFollowThemeEnabled, "bg-(--btn-regular-bg-active)": !cardFollowThemeEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", cardFollowThemeEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !cardFollowThemeEnabled, "left-5": cardFollowThemeEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+					</div>
+				</div>
+			{/if}
 		{/if}
-	{/if}
-</div>
+
+		<!-- Wallpaper Tab: Mode + Overlay + Banner Settings -->
+		{#if activeTab === "wallpaper"}
+			<!-- Wallpaper Mode Section -->
+			{#if isWallpaperSwitchable}
+				<div>
+					<div class="section-title">
+						{i18n(I18nKey.wallpaperMode)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": wallpaperMode === defaultWallpaperMode, "pointer-events-none": wallpaperMode === defaultWallpaperMode }]}
+							disabled={wallpaperMode === defaultWallpaperMode}
+							aria-hidden={wallpaperMode === defaultWallpaperMode
+								? "true"
+								: undefined}
+							onclick={resetWallpaperMode}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="grid grid-cols-2 gap-2">
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": wallpaperMode !== WALLPAPER_BANNER, "bg-(--btn-regular-bg-hover)": wallpaperMode === WALLPAPER_BANNER }]}
+							onclick={() =>
+								switchWallpaperMode(WALLPAPER_BANNER)}
+						>
+							<Icon
+								icon="tabler:photo-alt"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.wallpaperBannerMode)}</span
+							>
+						</button>
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": wallpaperMode !== WALLPAPER_FULLSCREEN, "bg-(--btn-regular-bg-hover)": wallpaperMode === WALLPAPER_FULLSCREEN }]}
+							onclick={() =>
+								switchWallpaperMode(WALLPAPER_FULLSCREEN)}
+						>
+							<Icon
+								icon="tabler:photo"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.wallpaperFullscreenMode)}</span
+							>
+						</button>
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": wallpaperMode !== WALLPAPER_OVERLAY, "bg-(--btn-regular-bg-hover)": wallpaperMode === WALLPAPER_OVERLAY }]}
+							onclick={() =>
+								switchWallpaperMode(WALLPAPER_OVERLAY)}
+						>
+							<Icon
+								icon="tabler:library-photo"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.wallpaperOverlayMode)}</span
+							>
+						</button>
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": wallpaperMode !== WALLPAPER_NONE, "bg-(--btn-regular-bg-hover)": wallpaperMode === WALLPAPER_NONE }]}
+							onclick={() => switchWallpaperMode(WALLPAPER_NONE)}
+						>
+							<Icon
+								icon="tabler:photo-off"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.wallpaperNoneMode)}</span
+							>
+						</button>
+					</div>
+				</div>
+			{/if}
+
+			<!-- Fullscreen Layout Section -->
+			{#if isFullscreenLayoutSwitchable}
+				<div>
+					<div class="section-title">
+						{i18n(I18nKey.fullscreenLayout)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": fullscreenLayout === defaultFullscreenLayout, "pointer-events-none": fullscreenLayout === defaultFullscreenLayout }]}
+							disabled={fullscreenLayout ===
+								defaultFullscreenLayout}
+							aria-hidden={fullscreenLayout ===
+							defaultFullscreenLayout
+								? "true"
+								: undefined}
+							onclick={resetFullscreenLayout}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="grid grid-cols-2 gap-2">
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": fullscreenLayout !== "classic", "bg-(--btn-regular-bg-hover)": fullscreenLayout === "classic" }]}
+							onclick={() => switchFullscreenLayout("classic")}
+						>
+							<Icon
+								icon="tabler:carousel-vertical"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.fullscreenClassicLayout)}</span
+							>
+						</button>
+						<button
+							class={["btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden", { "opacity-60": fullscreenLayout !== "hero", "bg-(--btn-regular-bg-hover)": fullscreenLayout === "hero" }]}
+							onclick={() => switchFullscreenLayout("hero")}
+						>
+							<Icon
+								icon="tabler:crop-landscape"
+								class="text-[1.25rem] shrink-0"
+							></Icon>
+							<span class="text-xs font-medium"
+								>{i18n(I18nKey.fullscreenHeroLayout)}</span
+							>
+						</button>
+					</div>
+				</div>
+			{/if}
+
+			<!-- Overlay Settings Section（全屏壁纸模式也复用 overlay 的透明/模糊/卡片透明度设置） -->
+			{#if (wallpaperMode === WALLPAPER_OVERLAY || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "hero")) && hasOverlaySettings && hasVisibleOverlaySlider}
+				<div class="">
+					<div class="section-title">
+						{i18n(I18nKey.overlaySettings)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": overlaySettingsIsDefault, "pointer-events-none": overlaySettingsIsDefault }]}
+							disabled={overlaySettingsIsDefault}
+							aria-hidden={overlaySettingsIsDefault
+								? "true"
+								: undefined}
+							onclick={resetOverlaySettings}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="space-y-2">
+						{#each overlaySliderItems as item (item.key)}
+							{#if item.enabled}
+								<div
+									class="rounded-md bg-(--btn-regular-bg) p-2"
+								>
+									<div
+										class="flex items-center justify-between mb-1"
+									>
+										<span
+											class="text-xs font-medium text-(--btn-content) opacity-80"
+											>{item.label}</span
+										>
+										<span
+											class="text-xs text-(--btn-content)"
+											>{item.displayValue}</span
+										>
+									</div>
+									<input
+										aria-label={item.ariaLabel}
+										type="range"
+										min={item.min}
+										max={item.max}
+										step={item.step}
+										value={item.value}
+										oninput={(e) =>
+											item.onValueChange(
+												Number(
+													(
+														e.currentTarget as HTMLInputElement
+													).value,
+												),
+											)}
+										class="slider w-full overlay-slider"
+									/>
+								</div>
+							{/if}
+						{/each}
+					</div>
+				</div>
+			{/if}
+
+			<!-- Banner Settings Section -->
+			{#if (wallpaperMode === WALLPAPER_BANNER || wallpaperMode === WALLPAPER_FULLSCREEN) && hasBannerSettings}
+				<div class="">
+					<div class="section-title">
+						{i18n(I18nKey.wallpaperSettings)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": bannerSettingsIsDefault, "pointer-events-none": bannerSettingsIsDefault }]}
+							disabled={bannerSettingsIsDefault}
+							aria-hidden={bannerSettingsIsDefault
+								? "true"
+								: undefined}
+							onclick={resetBannerSettings}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<div class="space-y-1">
+						<!-- Banner Title Switch -->
+						{#if isBannerTitleSwitchable}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": bannerTitleEnabled }]}
+								onclick={toggleBannerTitleEnabled}
+							>
+								<Icon
+									icon="tabler:typography"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.wallpaperTitle)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": bannerTitleEnabled, "bg-(--btn-regular-bg-active)": !bannerTitleEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", bannerTitleEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !bannerTitleEnabled, "left-5": bannerTitleEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+						<!-- Banner Carousel Switch -->
+						{#if isBannerCarouselSwitchable}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": bannerCarouselEnabled }]}
+								onclick={toggleBannerCarouselEnabled}
+							>
+								<Icon
+									icon="tabler:carousel-horizontal-filled"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.wallpaperCarousel)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": bannerCarouselEnabled, "bg-(--btn-regular-bg-active)": !bannerCarouselEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", bannerCarouselEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !bannerCarouselEnabled, "left-5": bannerCarouselEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+						<!-- Waves Animation Switch（横幅模式和 classic 全屏模式） -->
+						{#if isWavesSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": wavesEnabled }]}
+								onclick={toggleWavesEnabled}
+							>
+								<Icon
+									icon="tabler:waves-electricity"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.wavesAnimation)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": wavesEnabled, "bg-(--btn-regular-bg-active)": !wavesEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", wavesEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !wavesEnabled, "left-5": wavesEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+						<!-- Gradient Transition Switch（横幅模式和 classic 全屏模式） -->
+						{#if isGradientSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
+							<button
+								class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": gradientEnabled }]}
+								onclick={toggleGradientEnabled}
+							>
+								<Icon
+									icon="tabler:bleach-no-chlorine"
+									class="text-[1.25rem] shrink-0"
+								></Icon>
+								<span class="text-sm flex-1"
+									>{i18n(I18nKey.gradientTransition)}</span
+								>
+								<div
+									class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": gradientEnabled, "bg-(--btn-regular-bg-active)": !gradientEnabled }]}
+								>
+									<div
+										class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", gradientEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !gradientEnabled, "left-5": gradientEnabled }]}
+									></div>
+								</div>
+							</button>
+						{/if}
+					</div>
+				</div>
+			{/if}
+		{/if}
+
+		<!-- Effects Tab: Sakura -->
+		{#if activeTab === "effects"}
+			{#if isSakuraSwitchable}
+				<div class="">
+					<div class="section-title">
+						{i18n(I18nKey.effectsSettings)}
+						<button
+							aria-label="Reset to Default"
+							class={["btn-regular rounded-md active:scale-90", { "opacity-0": sakuraEnabled === defaultSakuraEnabled, "pointer-events-none": sakuraEnabled === defaultSakuraEnabled }]}
+							disabled={sakuraEnabled === defaultSakuraEnabled}
+							aria-hidden={sakuraEnabled === defaultSakuraEnabled
+								? "true"
+								: undefined}
+							onclick={() => {
+								sakuraEnabled = defaultSakuraEnabled;
+								setSakuraEnabled(defaultSakuraEnabled);
+							}}
+						>
+							<div class="text-(--btn-content)">
+								<Icon
+									icon="tabler:rotate-clockwise"
+									class="text-[0.75rem]"
+								></Icon>
+							</div>
+						</button>
+					</div>
+					<button
+						class={["w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden", { "bg-(--btn-regular-bg-hover)": sakuraEnabled }]}
+						onclick={toggleSakuraEnabled}
+					>
+						<Icon
+							icon="tabler:flower-filled"
+							class="text-[1.25rem] shrink-0"
+						></Icon>
+						<span class="text-sm flex-1"
+							>{i18n(I18nKey.sakuraEffect)}</span
+						>
+						<div
+							class={["w-10 h-5 rounded-full transition-all duration-200 relative", { "bg-(--primary)": sakuraEnabled, "bg-(--btn-regular-bg-active)": !sakuraEnabled }]}
+						>
+							<div
+								class={["absolute top-0.5 w-4 h-4 rounded-full shadow transition-all duration-200", sakuraEnabled ? "bg-(--on-primary)" : "bg-white", { "left-0.5": !sakuraEnabled, "left-5": sakuraEnabled }]}
+							></div>
+						</div>
+					</button>
+				</div>
+			{/if}
+		{/if}
+	</div>
 {/if}

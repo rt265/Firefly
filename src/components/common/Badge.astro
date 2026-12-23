@@ -25,7 +25,7 @@ interface Props {
 const { type = "default", class: className } = Astro.props;
 
 const typeClasses: Record<BadgeType, string> = {
-	default: "bg-(--primary)/12 text-(--primary)",
+	default: "bg-(--primary)/12 text-(--primary-ink)",
 	tip: "bg-(--admonitions-color-tip)/12 text-(--admonitions-color-tip)",
 	note: "bg-(--admonitions-color-note)/12 text-(--admonitions-color-note)",
 	important:

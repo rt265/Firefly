@@ -543,4 +543,11 @@ export const ru: Translation = {
 	[Key.exitImmersiveReading]: "Выйти из режима чтения",
 	[Key.tocExpand]: "Развернуть оглавление",
 	[Key.tocCollapse]: "Свернуть оглавление",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "Найдено результатов: {count}",
+	[Key.carouselPlay]: "Запустить карусель обоев",
+	[Key.carouselPause]: "Пауза карусели обоев",
+	[Key.skipToContent]: "Перейти к основному содержимому",
+	[Key.mainNavigation]: "Основная навигация",
 };

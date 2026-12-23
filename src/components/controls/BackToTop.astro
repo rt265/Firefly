@@ -5,10 +5,9 @@ import FloatingButton from "@/components/common/FloatingButton.astro";
 <!-- There can't be a filter on parent element, or it will break `fixed` -->
 <FloatingButton
   id="back-to-top-btn"
-  icon="material-symbols:keyboard-arrow-up-rounded"
+  icon="tabler:arrow-badge-up"
   ariaLabel="Back to Top"
-  onclick="backToTop()"
-  class="hide" 
+  class="hide"
 />
 
 <script is:raw is:inline>
@@ -28,6 +27,7 @@ import FloatingButton from "@/components/common/FloatingButton.astro";
       init() {
         if (!this.button) return; // wrapper checks removed as it is now flexible
 
+        this.button.addEventListener("click", backToTop);
         this.setupScrollListener();
       }
 

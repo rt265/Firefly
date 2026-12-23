@@ -196,11 +196,23 @@ function updateImmersiveReadingVisibility(): void {
 	IR.btn.classList.remove("hide");
 }
 
+function bindClickOnce(el: HTMLElement | null, handler: () => void): void {
+	if (!el || el.dataset.clickBound) return;
+	el.dataset.clickBound = "true";
+	el.addEventListener("click", handler);
+}
+
 /** 初始化沉浸阅读：绑定 DOM、更新按钮可见性、注册 Swup/resize/Esc/解密监听（幂等） */
 export function initImmersiveReading(): void {
 	IR.btn = document.getElementById("immersive-reading-btn");
 	IR.tocBtn = document.getElementById("immersive-toc-toggle-btn");
 	IR.toc = document.getElementById("immersive-toc");
+	bindClickOnce(IR.btn, toggleImmersiveReading);
+	bindClickOnce(IR.tocBtn, toggleImmersiveTOC);
+	bindClickOnce(
+		document.querySelector<HTMLElement>(".immersive-toc-toggle"),
+		toggleImmersiveTOC,
+	);
 	bindImmersiveTOCNav();
 	updateImmersiveReadingVisibility();
 
@@ -254,7 +266,7 @@ export function initImmersiveReading(): void {
 	}
 }
 
-// 供内联 onclick（window.toggleImmersiveReading / window.toggleImmersiveTOC）调用
+// 供外部脚本调用
 window.toggleImmersiveReading = toggleImmersiveReading;
 window.toggleImmersiveTOC = toggleImmersiveTOC;
 window.enterImmersiveReading = enterImmersiveReading;

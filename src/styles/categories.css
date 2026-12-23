@@ -8,44 +8,48 @@
   gap: 0.375rem;
 }
 .category-pill .pill-count {
-  font-size: 0.7rem;
+  --pill-count-color: oklch(0.42 0.12 var(--hue));
+  font-size: 0.8rem;
   font-weight: 600;
-  opacity: 0.5;
+  color: var(--pill-count-color);
   padding: 0.05rem 0.35rem;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--btn-content) 10%, transparent);
 }
+:root.dark .category-pill .pill-count {
+  --pill-count-color: oklch(0.85 0.1 var(--hue));
+}
 .category-pill[data-category-name=""] {
-  color: var(--primary);
+  color: var(--primary-ink);
   background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 .category-pill:hover {
-  color: var(--primary);
+  color: var(--primary-ink);
   background: color-mix(in srgb, var(--primary) 15%, transparent);
   border-color: color-mix(in srgb, var(--primary) 25%, transparent);
 }
 .category-pill[data-active] {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border-color: transparent;
 }
 .category-pill[data-active] .pill-count {
-  background: rgba(255, 255, 255, 0.2);
-  opacity: 0.9;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
 }
 .category-pill[data-soft-active] {
   background: color-mix(in srgb, var(--primary) 18%, transparent);
-  color: color-mix(in srgb, var(--primary) 90%, var(--btn-content));
+  color: var(--primary-ink);
   font-weight: 600;
 }
 .category-pill[data-soft-active]:hover {
   background: color-mix(in srgb, var(--primary) 25%, transparent);
-  color: color-mix(in srgb, var(--primary) 100%, var(--btn-content));
+  color: var(--primary-ink);
 }
 .category-pill[data-soft-active][data-active],
 .category-pill[data-soft-active][data-active]:hover {
   background: color-mix(in srgb, var(--primary) 25%, transparent);
-  color: color-mix(in srgb, var(--primary) 100%, var(--btn-content));
+  color: var(--primary-ink);
 }
 .category-pill[data-active]:hover {
   background: var(--primary);
@@ -53,7 +57,7 @@
 }
 .category-pill[data-category-name=""][data-active],
 .category-pill[data-category-name=""][data-active]:hover {
-  color: white;
+  color: var(--on-primary);
 }
 
 /* 矩形样式（siteConfig.categoryStyle = "rectangle"）- 只收小圆角，配色沿用上方胶囊样式 */

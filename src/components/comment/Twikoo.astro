@@ -46,7 +46,7 @@ const config = {
     if (typeof twikoo !== "undefined") {
       const commentEl = document.getElementById("tcomment");
       if (commentEl) {
-        commentEl.innerHTML = "";
+        commentEl.replaceChildren();
 
         const dynamicConfig = createTwikooConfig();
         console.log("[Twikoo] Init config:", dynamicConfig);

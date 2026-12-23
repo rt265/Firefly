@@ -48,9 +48,64 @@
   }
 }
 
-/* 确保平滑滚动 */
-html {
-    scroll-behavior: smooth;
+/* 确保平滑滚动（尊重减弱动效偏好） */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* 跳转到主内容链接：默认隐藏，键盘聚焦时显示 */
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2000;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--card-bg);
+    color: var(--deep-text, inherit);
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+/* 声明支持的配色方案，浏览器原生 UI 跟随主题 */
+:root {
+    color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+}
+
+/* 模态对话框滚动不穿透到背景页面 */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* 中英文/数字混排自动添加间距 */
+body {
+    text-autospace: normal;
+}
+
+/* 输入框占位文字跟随主题，保证亮暗模式下的可读性 */
+input::placeholder,
+textarea::placeholder {
+    color: var(--content-meta);
+    opacity: 1;
 }
 
 /* 全站键盘焦点基线；组件可以在更高的层中覆盖间距或形态。 */
@@ -65,7 +120,7 @@ html {
         [contenteditable="true"],
         [tabindex]:not([tabindex="-1"])
     ):focus-visible {
-        outline: 2px solid var(--primary);
+        outline: 2px solid var(--primary-ink);
         outline-offset: 2px;
     }
 
@@ -217,7 +272,7 @@ html {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
-
+    
     /* 导航栏相关浮动面板的过渡禁用 */
     .is-theme-transitioning .dropdown-content,
     .is-theme-transitioning .float-panel,
@@ -349,6 +404,7 @@ html {
     .wallpaper-transparent #navbar.navbar-sticky-shadow > div {
         --navbar-surface-blur: 20px !important;
         box-shadow: inset 0 1px 0 var(--navbar-glass-highlight), 0 1px 0 var(--navbar-glass-hairline) !important;
+
     }
 
     :root.dark .wallpaper-transparent #navbar.navbar-sticky-shadow > div {
@@ -395,7 +451,7 @@ html {
         overflow: hidden;
     }
     .search-panel mark {
-        @apply bg-transparent text-(--primary)
+        @apply bg-transparent text-(--primary-ink)
     }
 
     .btn-card {
@@ -407,9 +463,9 @@ html {
     }
     .btn-plain {
         @apply transition-colors duration-150 relative flex items-center justify-center bg-none
-        text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
+        text-black/75 hover:text-(--primary-ink) dark:text-white/75 dark:hover:text-(--primary-ink);
         &:focus-visible {
-            color: var(--primary);
+            color: var(--primary-ink);
         }
         &:not(.scale-animation) {
             @apply hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)
@@ -422,7 +478,7 @@ html {
         }
     }
     .current-theme-btn {
-        @apply bg-(--btn-plain-bg-hover) text-(--primary);
+        @apply bg-(--btn-plain-bg-hover) text-(--primary-ink);
     }
     .btn-regular {
         @apply transition-colors duration-150 flex items-center justify-center bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active)
@@ -431,7 +487,7 @@ html {
 
     .link-underline {
         @apply transition-colors duration-150 underline decoration-2 decoration-dashed decoration-(--link-underline)
-        hover:decoration-(--link-hover) active:decoration-(--link-active) underline-offset-[0.25rem]
+        hover:decoration-(--link-hover) active:decoration-(--link-active) underline-offset-4
     }
 
     /* #toc-inner-wrapper {
@@ -452,8 +508,8 @@ html {
     .text-75 {
         @apply text-black/75 dark:text-white/75
     }
-    .text-50 {
-        @apply text-black/50 dark:text-white/50
+    .text-60 {
+        @apply text-black/60 dark:text-white/60
     }
     .text-30 {
         @apply text-black/30 dark:text-white/30
@@ -492,7 +548,7 @@ html {
     }
 
     .dropdown-item {
-        @apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-(--primary) hover:bg-(--btn-plain-bg-hover) transition-colors duration-150 font-medium;
+        @apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-(--primary-ink) hover:bg-(--btn-plain-bg-hover) transition-colors duration-150 font-medium;
     }
 
     .dropdown-item:first-child {
@@ -609,7 +665,7 @@ html {
 }
 
 .post-list-layout-switch button.active {
-  @apply bg-(--primary) text-white;
+  @apply bg-(--primary) text-(--on-primary);
 }
 
 .post-list-layout-switch button:not(.active) {

@@ -152,7 +152,7 @@ function closeDetail() {
 					placeholder={i18n(I18nKey.animeSearch)}
 					value={searchQuery}
 					oninput={handleSearch}
-					class="w-full rounded-xl border border-(--line-divider) bg-(--card-bg) py-2.5 pl-10 pr-4 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 outline-none transition-colors focus:border-(--primary)"
+					class="w-full rounded-xl border border-(--line-divider) bg-(--card-bg) py-2.5 pl-10 pr-4 text-sm text-neutral-900 dark:text-neutral-100 placeholder-black/60 dark:placeholder-white/60 outline-none transition-colors focus:border-(--primary-ink)"
 				/>
 			</div>
 			<select

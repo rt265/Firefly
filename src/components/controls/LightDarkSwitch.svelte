@@ -62,14 +62,14 @@ onMount(() => {
 		}
 	}
 
-	// 如果是system模式，监听系统主题变化
-	if (storedTheme === SYSTEM_MODE) {
-		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-		const handleSystemChange = () => {
+	// 跟随系统主题变化（仅 system 模式需要更新显示状态）
+	const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+	const handleSystemChange = () => {
+		if (mode === SYSTEM_MODE) {
 			updateDisplayedMode();
-		};
-		mediaQuery.addEventListener("change", handleSystemChange);
-	}
+		}
+	};
+	mediaQuery.addEventListener("change", handleSystemChange);
 
 	// 添加Swup监听
 	const handleContentReplace = () => {
@@ -91,18 +91,10 @@ onMount(() => {
 		});
 	}
 
-	// 监听主题变化事件
+	// 监听主题变化事件（含其他标签页的 storage 同步）
 	const handleThemeChange = () => {
-		// 只有当mode不是system模式时才更新mode
-		// system模式下，mode应该保持为SYSTEM_MODE，displayedMode会自动更新
-		if (mode !== SYSTEM_MODE) {
-			const newTheme = getStoredTheme();
-			mode = newTheme;
-			updateDisplayedMode();
-		} else {
-			// system模式下只需要更新displayedMode
-			updateDisplayedMode();
-		}
+		mode = getStoredTheme();
+		updateDisplayedMode();
 	};
 
 	window.addEventListener("theme-change", handleThemeChange);
@@ -110,46 +102,74 @@ onMount(() => {
 	// 清理函数
 	return () => {
 		window.removeEventListener("theme-change", handleThemeChange);
+		mediaQuery.removeEventListener("change", handleSystemChange);
 	};
 });
 </script>
 
 <div class="z-50">
-	<button aria-label="Light/Dark Mode" aria-haspopup="menu" aria-controls="theme-mode-panel" aria-expanded="false" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch">
-        <div class="absolute inset-0 flex items-center justify-center" class:opacity-0={displayedMode !== LIGHT_MODE}>
-            <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-        <div class="absolute inset-0 flex items-center justify-center" class:opacity-0={displayedMode !== DARK_MODE}>
-            <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-    </button>
-    <div id="theme-mode-panel" class="float-panel float-panel-closed absolute transition-all top-21 right-4 p-2 z-50" role="menu" aria-labelledby="scheme-switch" data-floating-panel data-floating-panel-trigger="scheme-switch" inert aria-hidden="true">
-        <DropdownItem
-            role="menuitem"
-            isActive={mode === LIGHT_MODE}
-            isLast={false}
-            onclick={() => switchScheme(LIGHT_MODE)}
-        >
-            <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-            {i18n(I18nKey.lightMode)}
-        </DropdownItem>
-        <DropdownItem
-            role="menuitem"
-            isActive={mode === DARK_MODE}
-            isLast={false}
-            onclick={() => switchScheme(DARK_MODE)}
-        >
-            <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-            {i18n(I18nKey.darkMode)}
-        </DropdownItem>
-        <DropdownItem
-            role="menuitem"
-            isActive={mode === SYSTEM_MODE}
-            isLast={true}
-            onclick={() => switchScheme(SYSTEM_MODE)}
-        >
-            <Icon icon="material-symbols:brightness-auto-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-            {i18n(I18nKey.systemMode)}
-        </DropdownItem>
-    </div>
+	<button
+		type="button"
+		aria-label="Light/Dark Mode"
+		aria-controls="theme-mode-panel"
+		aria-expanded="false"
+		class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
+		id="scheme-switch"
+	>
+		<div
+			class={["absolute inset-0 flex items-center justify-center", { "opacity-0": displayedMode !== LIGHT_MODE }]}
+		>
+			<Icon icon="tabler:sun" class="text-[1.25rem]"></Icon>
+		</div>
+		<div
+			class={["absolute inset-0 flex items-center justify-center", { "opacity-0": displayedMode !== DARK_MODE }]}
+		>
+			<Icon icon="tabler:moon" class="text-[1.25rem]"></Icon>
+		</div>
+	</button>
+	<div
+		id="theme-mode-panel"
+		class="float-panel float-panel-closed absolute transition-all top-21 right-4 p-2 z-50"
+		data-floating-panel
+		data-floating-panel-trigger="scheme-switch"
+		inert
+		aria-hidden="true"
+	>
+		<DropdownItem
+			isActive={mode === LIGHT_MODE}
+			isLast={false}
+			aria-pressed={mode === LIGHT_MODE}
+			onclick={() => switchScheme(LIGHT_MODE)}
+		>
+			<Icon
+				icon="tabler:sun"
+				class="text-[1.25rem] mr-3"
+			></Icon>
+			{i18n(I18nKey.lightMode)}
+		</DropdownItem>
+		<DropdownItem
+			isActive={mode === DARK_MODE}
+			isLast={false}
+			aria-pressed={mode === DARK_MODE}
+			onclick={() => switchScheme(DARK_MODE)}
+		>
+			<Icon
+				icon="tabler:moon"
+				class="text-[1.25rem] mr-3"
+			></Icon>
+			{i18n(I18nKey.darkMode)}
+		</DropdownItem>
+		<DropdownItem
+			isActive={mode === SYSTEM_MODE}
+			isLast={true}
+			aria-pressed={mode === SYSTEM_MODE}
+			onclick={() => switchScheme(SYSTEM_MODE)}
+		>
+			<Icon
+				icon="tabler:brightness-auto-filled"
+				class="text-[1.25rem] mr-3"
+			></Icon>
+			{i18n(I18nKey.systemMode)}
+		</DropdownItem>
+	</div>
 </div>

@@ -53,8 +53,8 @@ const className = Astro.props.class;
                 class="btn-plain rounded-lg w-full h-9 flex items-center justify-center"
                 title={i18n(I18nKey.more)}
             >
-                <div class="text-(--primary) flex items-center justify-center gap-2 -translate-x-2">
-                    <Icon name="material-symbols:more-horiz" class="text-[1.75rem]" aria-hidden="true"></Icon>
+                <div class="text-(--primary-ink) flex items-center justify-center gap-2 -translate-x-2">
+                    <Icon name="tabler:dots" class="text-[1.75rem]" aria-hidden="true"></Icon>
                     <span>{i18n(I18nKey.more)}</span>
                 </div>
             </a>
@@ -67,9 +67,9 @@ const className = Astro.props.class;
                 data-show-less={i18n(I18nKey.collapse)}
                 data-expanded="false"
             >
-                <div class="text-(--primary) flex items-center justify-center gap-2 -translate-x-2">
-                    <Icon name="material-symbols:more-horiz" class="toggle-icon-more text-[1.75rem]" aria-hidden="true"></Icon>
-                    <Icon name="material-symbols:keyboard-arrow-up-rounded" class="toggle-icon-less hidden text-[1.75rem]" aria-hidden="true"></Icon>
+                <div class="text-(--primary-ink) flex items-center justify-center gap-2 -translate-x-2">
+                    <Icon name="tabler:dots" class="toggle-icon-more text-[1.75rem]" aria-hidden="true"></Icon>
+                    <Icon name="tabler:arrow-badge-up" class="toggle-icon-less hidden text-[1.75rem]" aria-hidden="true"></Icon>
                     <span class="toggle-text">{i18n(I18nKey.more)}</span>
                 </div>
             </button>

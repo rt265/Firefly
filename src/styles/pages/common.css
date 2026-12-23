@@ -27,7 +27,7 @@
 	align-items: baseline;
 	gap: 0.3rem;
 	align-self: center;
-	color: var(--primary);
+	color: var(--primary-ink);
 	white-space: nowrap;
 }
 

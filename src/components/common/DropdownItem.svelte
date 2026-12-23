@@ -11,6 +11,7 @@ interface Props {
 	class?: string;
 	onclick?: (event: MouseEvent) => void;
 	role?: string;
+	"aria-pressed"?: boolean | "true" | "false";
 	children?: Snippet;
 }
 
@@ -36,6 +37,7 @@ const allClasses = $derived.by(() => {
 </script>
 
 <button
+	type="button"
 	class={allClasses}
 	{onclick}
 	{role}

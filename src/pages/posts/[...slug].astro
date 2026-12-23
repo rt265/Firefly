@@ -55,8 +55,7 @@ const showPostActionCard = siteConfig.post.share || showSponsorButton;
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
 	return blogEntries.map((entry) => {
-		// 将 id 转换为 slug（移除扩展名）以匹配路由参数
-		const slug = removeFileExtension(entry.id);
+		const slug = entry.data.slug || removeFileExtension(entry.id);
 		return {
 			params: { slug },
 			props: { entry },
@@ -247,13 +246,13 @@ const seriesData = await getSeriesPosts(entry);
     <div
       id="post-container"
       class:list={[
-        "card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
+        "card-base z-10 pl-6 pr-12 md:pl-9 md:pr-9 pt-6 pb-4 relative w-full ",
         {},
       ]}
     >
       {
         usePostCoverOverlay && processedImage && (
-          <div class="-mx-6 md:-mx-9 -mt-6 mb-6 h-48 md:h-64 relative onload-animation">
+          <div class="-ml-6 -mr-12 md:-mx-9 -mt-6 mb-6 h-48 md:h-64 relative onload-animation">
             <CoverImage
               id="post-cover"
               src={processedImage}
@@ -261,18 +260,21 @@ const seriesData = await getSeriesPosts(entry);
               alt={entry.data.title}
               class="h-full"
               preview={false}
+              loading="eager"
+              fetchpriority="high"
+              fadeIn={false}
               apiUrls={apiUrls}
             />
             <div class="absolute inset-x-4 top-3 z-10 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs font-medium text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.9)]">
               <div class="flex items-center gap-1 whitespace-nowrap">
-                <Icon name="material-symbols:notes-rounded" class="text-base" />
+                <Icon name="tabler:notes" class="text-base" />
                 <span>
                   {remarkPluginFrontmatter.words}
                   {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}
                 </span>
               </div>
               <div class="flex items-center gap-1 whitespace-nowrap">
-                <Icon name="material-symbols:schedule-outline-rounded" class="text-base" />
+                <Icon name="tabler:clock" class="text-base" />
                 <span>
                   {remarkPluginFrontmatter.minutes}
                   {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
@@ -280,20 +282,20 @@ const seriesData = await getSeriesPosts(entry);
               </div>
               {entry.data.password && (
                 <div class="flex items-center gap-1 whitespace-nowrap">
-                  <Icon name="material-symbols:lock-outline" class="text-base" />
+                  <Icon name="tabler:lock" class="text-base" />
                   <span>{i18n(I18nKey.postEncrypted)}</span>
                 </div>
               )}
             </div>
-            <div class="absolute inset-x-0 bottom-0 px-6 md:px-9 pt-10 pb-3 bg-gradient-to-t from-black/80 via-black/45 to-transparent">
-              <div
+            <div class="absolute inset-x-0 bottom-0 px-6 md:px-9 pt-10 pb-3 bg-linear-to-t from-black/80 via-black/45 to-transparent">
+              <h2
                 data-pagefind-body
                 data-pagefind-weight="10"
                 data-pagefind-meta="title"
-                class="mb-2 text-xl md:text-2xl font-bold leading-tight text-white"
+                class="mb-2 text-xl md:text-2xl font-bold leading-tight text-balance text-white"
               >
                 {entry.data.title}
-              </div>
+              </h2>
               <PostMetadata
                 variant="cover"
                 className="gap-x-4 gap-y-1"
@@ -312,13 +314,13 @@ const seriesData = await getSeriesPosts(entry);
       {
         !usePostCoverOverlay && (
           <div
-            class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation"
+            class="flex flex-row text-60 gap-5 mb-3 transition onload-animation"
           >
             <div class="flex flex-row items-center">
               <div
-                class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
+                class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2"
               >
-                <Icon name="material-symbols:notes-rounded" />
+                <Icon name="tabler:notes" />
               </div>
               <div class="text-sm">
                 {remarkPluginFrontmatter.words}
@@ -327,9 +329,9 @@ const seriesData = await getSeriesPosts(entry);
             </div>
             <div class="flex flex-row items-center">
               <div
-                class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
+                class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2"
               >
-                <Icon name="material-symbols:schedule-outline-rounded" />
+                <Icon name="tabler:clock" />
               </div>
               <div class="text-sm">
                 {remarkPluginFrontmatter.minutes}
@@ -346,9 +348,9 @@ const seriesData = await getSeriesPosts(entry);
             {entry.data.password && (
               <div class="flex flex-row items-center">
                 <div
-                  class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
+                  class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2"
                 >
-                  <Icon name="material-symbols:lock-outline" />
+                  <Icon name="tabler:lock" />
                 </div>
                 <div class="text-sm">
                   {i18n(I18nKey.postEncrypted)}
@@ -363,18 +365,18 @@ const seriesData = await getSeriesPosts(entry);
       {
         !usePostCoverOverlay && (
           <div class="relative onload-animation">
-            <div
+            <h2
               data-pagefind-body
               data-pagefind-weight="10"
               data-pagefind-meta="title"
-              class="transition w-full block font-bold mb-3
+              class="transition w-full block font-bold mb-3 text-balance
                         text-3xl md:text-[2.25rem]/[2.75rem]
                         text-black/90 dark:text-white/90
                         md:before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
                         before:absolute before:top-3 before:-left-4.5"
             >
               {entry.data.title}
-            </div>
+            </h2>
           </div>
         )
       }
@@ -440,12 +442,12 @@ const seriesData = await getSeriesPosts(entry);
                 <div class="p-6 bg-(--license-block-bg) rounded-xl">
                   <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-3 flex-1">
-                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
+                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-(--on-primary) shrink-0">
                         <Icon
                           name={sponsorConfig.showButtonInPost &&
                           siteConfig.pages.sponsor
-                            ? "material-symbols:favorite"
-                            : "material-symbols:share"}
+                            ? "tabler:heart-filled"
+                            : "tabler:share"}
                           class="text-2xl"
                         />
                       </div>
@@ -488,10 +490,10 @@ const seriesData = await getSeriesPosts(entry);
                         showSponsorButton && (
                           <a
                             href={url("/sponsor/")}
-                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-white dark:text-black/70 rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
+                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-(--on-primary) rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
                           >
                             <span>{i18n(I18nKey.sponsor)}</span>
-                            <Icon name="fa7-solid:arrow-right" class="text-sm" />
+                            <Icon name="tabler:arrow-badge-right" class="text-sm" />
                           </a>
                         )
                       }
@@ -530,12 +532,12 @@ const seriesData = await getSeriesPosts(entry);
                 <div class="p-6 bg-(--license-block-bg) rounded-xl">
                   <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-3 flex-1">
-                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
+                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-(--on-primary) shrink-0">
                         <Icon
                           name={sponsorConfig.showButtonInPost &&
                           siteConfig.pages.sponsor
-                            ? "material-symbols:favorite"
-                            : "material-symbols:share"}
+                            ? "tabler:heart-filled"
+                            : "tabler:share"}
                           class="text-2xl"
                         />
                       </div>
@@ -578,10 +580,10 @@ const seriesData = await getSeriesPosts(entry);
                         showSponsorButton && (
                           <a
                             href={url("/sponsor/")}
-                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-white dark:text-black/70 rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
+                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-(--on-primary) rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
                           >
                             <span>{i18n(I18nKey.sponsor)}</span>
-                            <Icon name="fa7-solid:arrow-right" class="text-sm" />
+                            <Icon name="tabler:arrow-badge-right" class="text-sm" />
                           </a>
                         )
                       }
@@ -629,8 +631,8 @@ const seriesData = await getSeriesPosts(entry);
           <div class="flex items-center gap-2">
             <div class="transition h-9 w-9 rounded-lg overflow-hidden relative flex items-center justify-center mr-0">
               <Icon
-                name="material-symbols:history-rounded"
-                class="text-4xl text-(--primary) transition-transform group-hover:translate-x-0.5 bg-(--enter-btn-bg) p-2 rounded-md"
+                name="tabler:history"
+                class="text-4xl text-(--primary-ink) transition-transform group-hover:translate-x-0.5 bg-(--enter-btn-bg) p-2 rounded-md"
               />
             </div>
 
@@ -691,8 +693,8 @@ const seriesData = await getSeriesPosts(entry);
     >
       <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-start! gap-4">
         <Icon
-          name="material-symbols:chevron-left-rounded"
-          class="text-[2rem] text-(--primary)"
+          name="tabler:arrow-badge-left"
+          class="text-[2rem] text-(--primary-ink)"
         />
         <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-black/75 dark:text-white/75">
           {entry.data.nextTitle || i18n(I18nKey.home)}
@@ -709,8 +711,8 @@ const seriesData = await getSeriesPosts(entry);
           {entry.data.prevTitle || i18n(I18nKey.home)}
         </div>
         <Icon
-          name="material-symbols:chevron-right-rounded"
-          class="text-[2rem] text-(--primary)"
+          name="tabler:arrow-badge-right"
+          class="text-[2rem] text-(--primary-ink)"
         />
       </div>
     </a>

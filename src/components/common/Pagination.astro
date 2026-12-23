@@ -70,7 +70,7 @@ const jumpHrefFirst = url("/");
         aria-disabled={!page.url.prev ? "true" : "false"}
         tabindex={!page.url.prev ? "-1" : "0"}
         class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
+          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11",
           {
             disabled: !page.url.prev,
             "opacity-50": !page.url.prev,
@@ -79,7 +79,7 @@ const jumpHrefFirst = url("/");
         ]}
       >
         <Icon
-          name="material-symbols:chevron-left-rounded"
+          name="tabler:arrow-badge-left"
           class="text-[1.75rem]"
           aria-hidden="true"
         />
@@ -105,7 +105,7 @@ const jumpHrefFirst = url("/");
         aria-disabled={!page.url.next ? "true" : "false"}
         tabindex={!page.url.next ? "-1" : "0"}
         class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
+          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11",
           {
             disabled: !page.url.next,
             "opacity-50": !page.url.next,
@@ -114,7 +114,7 @@ const jumpHrefFirst = url("/");
         ]}
       >
         <Icon
-          name="material-symbols:chevron-right-rounded"
+          name="tabler:arrow-badge-right"
           class="text-[1.75rem]"
           aria-hidden="true"
         />
@@ -130,7 +130,7 @@ const jumpHrefFirst = url("/");
         aria-disabled={!page.url.prev ? "true" : "false"}
         tabindex={!page.url.prev ? "-1" : "0"}
         class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
+          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11",
           {
             disabled: !page.url.prev,
             "opacity-50": !page.url.prev,
@@ -139,7 +139,7 @@ const jumpHrefFirst = url("/");
         ]}
       >
         <Icon
-          name="material-symbols:chevron-left-rounded"
+          name="tabler:arrow-badge-left"
           class="text-[1.75rem]"
           aria-hidden="true"
         />
@@ -161,7 +161,7 @@ const jumpHrefFirst = url("/");
             return (
               <div
                 class="h-11 w-11 rounded-(--radius-large) bg-(--primary) flex items-center justify-center
-                        font-bold text-white dark:text-black/70"
+                        font-bold text-(--on-primary)"
                 aria-current="page"
               >
                 {p}
@@ -185,7 +185,7 @@ const jumpHrefFirst = url("/");
         aria-disabled={!page.url.next ? "true" : "false"}
         tabindex={!page.url.next ? "-1" : "0"}
         class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
+          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary-ink) w-11 h-11",
           {
             disabled: !page.url.next,
             "opacity-50": !page.url.next,
@@ -194,7 +194,7 @@ const jumpHrefFirst = url("/");
         ]}
       >
         <Icon
-          name="material-symbols:chevron-right-rounded"
+          name="tabler:arrow-badge-right"
           class="text-[1.75rem]"
           aria-hidden="true"
         />

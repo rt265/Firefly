@@ -544,18 +544,51 @@
 		window.sakuraInitialized = true;
 
 		// 读取用户设置(localStorage 优先,缺省回退到配置默认值)
+		const reducedMotionQuery = window.matchMedia
+			? window.matchMedia("(prefers-reduced-motion: reduce)")
+			: null;
 		const storedEnabled = localStorage.getItem("sakuraEnabled");
-		const isEnabled =
-			storedEnabled !== null ? storedEnabled === "true" : sakuraConfig.enable;
+		let hasExplicitPreference = storedEnabled !== null;
+		const isEnabled = hasExplicitPreference
+			? storedEnabled === "true"
+			: sakuraConfig.enable &&
+				!(reducedMotionQuery && reducedMotionQuery.matches);
 		const cfg: SakuraConfig = Object.assign({}, sakuraConfig, {
 			enable: isEnabled,
 		});
 		initSakura(cfg);
 
+		// 未显式设置时跟随系统减弱动效偏好
+		const onReducedMotionChange = () => {
+			if (hasExplicitPreference) return;
+			const mgr = window.sakuraManager;
+			if (!mgr) return;
+			const shouldRun =
+				sakuraConfig.enable &&
+				!(reducedMotionQuery && reducedMotionQuery.matches);
+			if (shouldRun && !mgr.getIsRunning()) {
+				mgr.config.enable = true;
+				void mgr.init();
+			} else if (!shouldRun && mgr.getIsRunning()) {
+				mgr.stop();
+			}
+		};
+		if (reducedMotionQuery) {
+			if (reducedMotionQuery.addEventListener) {
+				reducedMotionQuery.addEventListener(
+					"change",
+					onReducedMotionChange,
+				);
+			} else if (reducedMotionQuery.addListener) {
+				reducedMotionQuery.addListener(onReducedMotionChange);
+			}
+		}
+
 		// 监听设置面板的樱花特效切换事件(放在守卫内,避免重复注册)
 		window.addEventListener("sakuraToggle", (e: Event) => {
 			const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
 			if (!detail) return;
+			hasExplicitPreference = true;
 			const mgr = window.sakuraManager;
 			if (!mgr) return;
 			if (detail.enabled && !mgr.getIsRunning()) {

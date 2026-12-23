@@ -11,6 +11,56 @@ const mobileMenuViewports = new WeakMap<
 	{ width: number; scale: number; orientation: string }
 >();
 const scrollUnlockCleanup = new WeakMap<HTMLElement, () => void>();
+const modalPanelStates = new WeakMap<
+	HTMLElement,
+	{ inerted: HTMLElement[]; focused: HTMLElement | null }
+>();
+
+function syncModalPanel(
+	panel: HTMLElement,
+	isOpen: boolean,
+	wasOpen?: boolean,
+): void {
+	if (!panel.hasAttribute("data-floating-panel-modal")) return;
+
+	if (isOpen && wasOpen !== true) {
+		const inerted: HTMLElement[] = [];
+		for (const child of Array.from(document.body.children)) {
+			if (child === panel || child.contains(panel)) continue;
+			if (
+				child instanceof HTMLElement &&
+				!["SCRIPT", "TEMPLATE", "STYLE", "LINK"].includes(child.tagName) &&
+				!child.inert
+			) {
+				child.inert = true;
+				inerted.push(child);
+			}
+		}
+		const active = document.activeElement;
+		const focused =
+			active instanceof HTMLElement && active !== document.body ? active : null;
+		modalPanelStates.set(panel, { inerted, focused });
+		const initialFocus =
+			panel.querySelector<HTMLElement>("[data-floating-panel-initial-focus]") ??
+			panel.querySelector<HTMLElement>(
+				"button, a[href], input, select, textarea, [tabindex]",
+			);
+		initialFocus?.focus({ preventScroll: true });
+	} else if (!isOpen && wasOpen === true) {
+		const state = modalPanelStates.get(panel);
+		if (!state) return;
+		for (const element of state.inerted) {
+			element.inert = false;
+		}
+		modalPanelStates.delete(panel);
+		const triggers = getPanelTriggers(panel);
+		const target =
+			state.focused ?? triggers.find(isVisible) ?? triggers[0] ?? null;
+		if (target?.isConnected && isVisible(target)) {
+			target.focus({ preventScroll: true });
+		}
+	}
+}
 
 function getPanelTriggers(panel: HTMLElement): HTMLElement[] {
 	const triggerIds = panel.dataset.floatingPanelTrigger
@@ -85,6 +135,7 @@ function syncFloatingPanelState(panel: HTMLElement): void {
 	}
 
 	panelOpenStates.set(panel, isOpen);
+	syncModalPanel(panel, isOpen, wasOpen);
 	if (wasOpen === true && !isOpen) {
 		panel.dispatchEvent(new Event(FLOATING_PANEL_CLOSE_EVENT));
 	}
@@ -153,13 +204,19 @@ function handleEscape(event: KeyboardEvent): void {
 		document.querySelectorAll<HTMLElement>(PANEL_SELECTOR),
 	).filter((panel) => !panel.classList.contains(CLOSED_CLASS));
 
-	const activePanel = openPanels.find((panel) => {
+	let activePanel = openPanels.find((panel) => {
 		if (!target) return false;
 		return (
 			panel.contains(target) ||
 			getPanelTriggers(panel).some((trigger) => trigger.contains(target))
 		);
 	});
+
+	if (!activePanel) {
+		activePanel = openPanels.find((panel) =>
+			panel.hasAttribute("data-floating-panel-modal"),
+		);
+	}
 
 	if (!activePanel) return;
 

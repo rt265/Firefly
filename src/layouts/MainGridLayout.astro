@@ -17,10 +17,13 @@ import {
 	sidebarLayoutConfig,
 	siteConfig,
 } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import { getBannerVisibilityState } from "@/utils/banner-visibility-utils";
 import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
 import { resolveNavMenuLinks } from "@/utils/nav-menu-utils";
 import { getEffectiveSidebarState } from "@/utils/sidebar-effective-utils";
+import { getWallpaperPreloads } from "@/utils/wallpaper-preload";
 import Layout from "./Layout.astro";
 
 import "@/styles/expressive-code.css";
@@ -79,6 +82,20 @@ const banner = getBannerVisibilityState({
 	title,
 	bannerPostMeta,
 });
+const rendersWallpaper =
+	banner.isWallpaperSwitchable ||
+	banner.isBannerMode ||
+	banner.isFullscreenMode ||
+	banner.isOverlayMode;
+const wallpaperPreloads =
+	rendersWallpaper && !banner.hasMultipleImages
+		? await getWallpaperPreloads({
+				mobile: backgroundImages.mobile,
+				desktop: backgroundImages.desktop,
+				mobileQuality: banner.mobileQuality,
+				desktopQuality: banner.configQuality,
+			})
+		: [];
 const sidebar = getEffectiveSidebarState({ isPostPage });
 
 const { hasWallpaper } = banner;
@@ -95,6 +112,19 @@ const {
 
 <Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} postCoverImage={postCoverImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} hasWallpaper={hasWallpaper}>
 
+<a href="#swup-container" class="skip-link">{i18n(I18nKey.skipToContent)}</a>
+{wallpaperPreloads.map((preload) => (
+	<link
+		slot="head"
+		rel="preload"
+		as="image"
+		href={preload.href}
+		imagesrcset={preload.imagesrcset}
+		imagesizes={preload.imagesizes}
+		media={preload.media}
+		fetchpriority="high"
+	/>
+))}
 <slot slot="head" name="head" />
 <HeaderTopRow navbarMode={navbarMode} navbarWidthFull={navbarWidthFull} />
 
@@ -132,6 +162,7 @@ const {
                 <main
                     id="swup-container"
                     class="transition-main"
+                    tabindex="-1"
                     data-current-post-category={postCategory || ""}
                 >
                 {/* 为每个页面提供一个隐藏的h1标题，用于SEO和可访问性 */}
@@ -143,9 +174,9 @@ const {
 
                 {/* 移动端底部组件：<768px 时 #main-grid 是 display:block，必须排在页脚之前 */}
                 {sidebarLayoutConfig.mobileBottomComponents && sidebarLayoutConfig.mobileBottomComponents.length > 0 && (
-                    <div id="mobile-bottom-sidebar" class="block md:hidden mt-4">
+                    <aside id="mobile-bottom-sidebar" class="block md:hidden mt-4">
                         <SideBar side="bottom" headings={headings} encrypted={encrypted}></SideBar>
-                    </div>
+                    </aside>
                 )}
             </div>
 

@@ -1,4 +1,5 @@
 ---
+import * as path from "node:path";
 import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
@@ -13,6 +14,7 @@ import MusicPlayerView from "@components/features/MusicPlayerView.astro";
 import SakuraEffect from "@components/features/SakuraEffect.astro";
 import WavesEffect from "@components/features/WavesEffect.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
+import type { ImageMetadata } from "astro";
 import BrowserChrome from "@/components/layout/BrowserChrome.astro";
 
 import {
@@ -116,6 +118,34 @@ const favicons: Favicon[] =
 const appleTouchIcon =
 	favicons.find((f) => f.src.toLowerCase().endsWith(".png")) ?? favicons[0];
 
+// 解析 favicon 真实 URL：public(/...)、远程、data: 原样处理；src 目录相对路径经 Astro 处理后取构建后的 URL
+const faviconFiles = import.meta.glob<ImageMetadata>(
+	"../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+	{ import: "default" },
+);
+const resolvedFavicons = await Promise.all(
+	favicons.map(async (favicon) => {
+		let href = favicon.src;
+		if (favicon.src.startsWith("/")) {
+			href = url(favicon.src);
+		} else if (
+			!favicon.src.startsWith("http://") &&
+			!favicon.src.startsWith("https://") &&
+			!favicon.src.startsWith("data:")
+		) {
+			const normalizedPath = path
+				.normalize(path.join("../", favicon.src))
+				.replace(/\\/g, "/");
+			const file = faviconFiles[normalizedPath];
+			if (file) {
+				const img = await file();
+				href = img.src;
+			}
+		}
+		return { ...favicon, href };
+	}),
+);
+
 // const siteLang = siteConfig.lang.replace('_', '-')
 if (!lang) {
 	lang = `${siteConfig.lang}`;
@@ -160,6 +190,14 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 <html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"}>
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline define:vars={{ defaultThemeMode: siteConfig.themeColor.defaultMode ?? "light" }}>
+      try {
+        const themeMode = localStorage.getItem("theme") || defaultThemeMode;
+        document.querySelector('meta[name="color-scheme"]').content =
+          themeMode === "dark" ? "dark" : themeMode === "light" ? "light" : "light dark";
+      } catch {}
+    </script>
     <style is:inline>
 			@layer properties, theme, base, components, utilities;
 		</style>
@@ -257,10 +295,10 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={`hsl(${siteConfig.themeColor.hue} 12% 96%)`} />
     {
-      favicons.map((favicon) => (
+      resolvedFavicons.map((favicon) => (
         <link
           rel="icon"
-          href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+          href={favicon.href}
           sizes={favicon.sizes}
           media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
         />
@@ -364,9 +402,23 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       const LIGHT_MODE = "light";
       const DARK_MODE = "dark";
       const SYSTEM_MODE = "system";
+      const safeStorage = {
+        getItem: function (key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        },
+        removeItem: function (key) {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        },
+      };
 
       // 获取存储的主题，如果没有则使用默认值
-      const theme = localStorage.getItem("theme") || defaultMode;
+      const theme = safeStorage.getItem("theme") || defaultMode;
 
       // 获取系统主题
       function getSystemTheme() {
@@ -400,26 +452,26 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       );
 
       // Load the hue from local storage
-      const hue = localStorage.getItem("hue") || configHue;
+      const hue = safeStorage.getItem("hue") || configHue;
       document.documentElement.style.setProperty("--hue", hue);
       // 首帧先匹配深浅背景，BrowserChrome 随后同步实际计算后的主题底色。
       const browserThemeMeta = document.querySelector('meta[name="theme-color"]');
       if (browserThemeMeta) browserThemeMeta.setAttribute("content", `hsl(${hue} 12% ${document.documentElement.classList.contains("dark") ? "10%" : "96%"})`);
 
       // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
-      const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
+      const storedCardOpacity = safeStorage.getItem("overlayCardOpacity");
       const parsedCardOpacity = storedCardOpacity === null ? NaN : Number.parseFloat(storedCardOpacity);
       const resolvedCardOpacity = Number.isFinite(parsedCardOpacity)
         ? Math.min(1, Math.max(0, parsedCardOpacity))
         : cardTransparentOpacity;
       document.documentElement.style.setProperty("--card-transparent-opacity", String(resolvedCardOpacity));
 
-      // 仅在允许切换时使用设置面板保存的运行时选择；否则配置值始终生效
+            // 仅在允许切换时使用设置面板保存的运行时选择；否则配置值始终生效
       const storedFullscreenLayout = isFullscreenLayoutSwitchable
-        ? localStorage.getItem("fullscreenLayout")
+        ? safeStorage.getItem("fullscreenLayout")
         : null;
       if (!isFullscreenLayoutSwitchable) {
-        localStorage.removeItem("fullscreenLayout");
+        safeStorage.removeItem("fullscreenLayout");
       }
       const resolvedFullscreenLayout =
         storedFullscreenLayout === "hero" || storedFullscreenLayout === "classic"
@@ -434,7 +486,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
       // 初始化壁纸模式 - 在页面渲染前同步应用（其余布局由 CSS 属性选择器接管）
       const wallpaperMode = isWallpaperSwitchable
-        ? localStorage.getItem("wallpaperMode") || defaultWallpaperMode
+        ? safeStorage.getItem("wallpaperMode") || defaultWallpaperMode
         : defaultWallpaperMode;
 
       // 设置data-wallpaper-mode属性
@@ -459,7 +511,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
       // 初始化水波纹动画状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyWavesEnabled() {
-        const wavesEnabled = localStorage.getItem("wavesEnabled");
+        const wavesEnabled = safeStorage.getItem("wavesEnabled");
         if (wavesEnabled !== null) {
           document.documentElement.setAttribute("data-waves-enabled", wavesEnabled);
         }
@@ -467,7 +519,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
       // 初始化渐变过渡状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyGradientEnabled() {
-        const gradientEnabled = localStorage.getItem("gradientEnabled");
+        const gradientEnabled = safeStorage.getItem("gradientEnabled");
         if (gradientEnabled !== null) {
           document.documentElement.setAttribute("data-gradient-enabled", gradientEnabled);
         }
@@ -475,7 +527,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
       // 初始化横幅标题显示状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyBannerTitleEnabled() {
-        const bannerTitleEnabled = localStorage.getItem("bannerTitleEnabled");
+        const bannerTitleEnabled = safeStorage.getItem("bannerTitleEnabled");
         if (bannerTitleEnabled !== null) {
           document.documentElement.setAttribute("data-banner-title-enabled", bannerTitleEnabled);
         }
@@ -545,12 +597,18 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       defaultFollowTheme: siteConfig.card?.followTheme ?? false,
     }}>
       (function() {
-        var stored = localStorage.getItem("cardBorderEnabled");
+        var stored = null;
+        try {
+          stored = localStorage.getItem("cardBorderEnabled");
+        } catch {}
         var border = stored !== null ? stored === "true" : defaultBorder;
         if (border) document.documentElement.classList.add("enable-card-border");
         else document.documentElement.classList.remove("enable-card-border");
 
-        stored = localStorage.getItem("cardFollowThemeEnabled");
+        stored = null;
+        try {
+          stored = localStorage.getItem("cardFollowThemeEnabled");
+        } catch {}
         var follow = stored !== null ? stored === "true" : defaultFollowTheme;
         if (follow) document.body.classList.add("card-follow-theme-hue");
         else document.body.classList.remove("card-follow-theme-hue");

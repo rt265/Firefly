@@ -52,14 +52,29 @@ const showTitle = widgetConfig?.showTitle !== false;
       {
         config.closable && (
           <button
+            type="button"
+            data-announcement-close
             class="btn-regular rounded-lg h-8 w-8 text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-            onclick="this.closest('widget-layout').style.display='none'"
             aria-label={i18n(I18nKey.announcementClose)}
           >
-            <Icon name="fa7-solid:xmark" class="text-sm" />
+            <Icon name="tabler:article-off" class="text-sm" />
           </button>
         )
       }
     </div>
   </div>
 </WidgetLayout>
+
+<script is:inline>
+  (function () {
+    if (window.__announcementCloseInit) return;
+    window.__announcementCloseInit = true;
+    document.addEventListener("click", function (event) {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("[data-announcement-close]");
+      if (!button) return;
+      const widget = button.closest("widget-layout");
+      if (widget instanceof HTMLElement) widget.style.display = "none";
+    });
+  })();
+</script>

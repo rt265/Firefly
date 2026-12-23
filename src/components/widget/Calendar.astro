@@ -62,15 +62,15 @@ const postUrlPrefix = url("/posts/");
   <div class="calendar-container">
     <div class="flex justify-between items-center mb-2">
         <button id="prev-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Previous Month">
-            <Icon name="fa7-solid:chevron-left" class="text-sm" />
+            <Icon name="tabler:arrow-badge-left" class="text-sm" />
         </button>
-        <div id="current-month-display" class="text-lg font-bold text-neutral-900 dark:text-neutral-100 cursor-pointer hover:text-(--primary) transition-colors select-none"></div>
+        <div id="current-month-display" class="text-lg font-bold text-neutral-900 dark:text-neutral-100 cursor-pointer hover:text-(--primary-ink) transition-colors select-none"></div>
         <div class="flex gap-2">
             <button id="reset-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Back to Today">
-                <Icon name="fa7-solid:arrow-rotate-left" class="text-sm" />
+                <Icon name="tabler:arrow-capsule" class="text-sm" />
             </button>
             <button id="next-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Next Month">
-                <Icon name="fa7-solid:chevron-right" class="text-sm" />
+                <Icon name="tabler:arrow-badge-right" class="text-sm" />
             </button>
         </div>
     </div>
@@ -174,7 +174,7 @@ const postUrlPrefix = url("/posts/");
 
     // Render month labels (numbers 1-12)
     monthsEl.innerHTML = Array.from({length: 12}, (_, i) =>
-      `<span class="text-[10px] text-neutral-400 dark:text-neutral-500 text-center">${i + 1}</span>`
+      `<span class="text-[10px] text-neutral-500 dark:text-neutral-400 text-center">${i + 1}</span>`
     ).join('');
 
     // Build weekly post counts: heatmapData[month][week] = count
@@ -377,7 +377,7 @@ const postUrlPrefix = url("/posts/");
         >
           ${day || ''}
           ${hasPost ? '<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-(--primary)"></span>' : ''}
-          ${hasPost && count > 1 ? `<span class="absolute top-0 right-0 text-[10px] text-(--primary) font-bold">${count}</span>` : ''}
+          ${hasPost && count > 1 ? `<span class="absolute top-0 right-0 text-[10px] text-(--primary-ink) font-bold">${count}</span>` : ''}
         </div>
       `;
     }).join('');
@@ -415,7 +415,7 @@ const postUrlPrefix = url("/posts/");
         "p-2 text-center text-sm rounded-sm cursor-pointer hover:bg-(--btn-plain-bg-hover) transition-colors relative"
       ];
       if (isCurrent) {
-        classes.push("text-(--primary) font-bold bg-(--btn-plain-bg-hover)");
+        classes.push("text-(--primary-ink) font-bold bg-(--btn-plain-bg-hover)");
       } else {
         classes.push("text-neutral-700 dark:text-neutral-300");
       }
@@ -444,7 +444,7 @@ const postUrlPrefix = url("/posts/");
         "p-2 text-center text-sm rounded-sm cursor-pointer hover:bg-(--btn-plain-bg-hover) transition-colors relative"
       ];
       if (isCurrent) {
-        classes.push("text-(--primary) font-bold bg-(--btn-plain-bg-hover)");
+        classes.push("text-(--primary-ink) font-bold bg-(--btn-plain-bg-hover)");
       } else {
         classes.push("text-neutral-700 dark:text-neutral-300");
       }
@@ -460,6 +460,26 @@ const postUrlPrefix = url("/posts/");
     });
   }
   
+  function createPostLink(post) {
+    const date = new Date(post.published);
+    const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
+    const link = document.createElement('a');
+    link.href = `${postUrlPrefix}${post.id}/`;
+    link.className = 'flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary-ink) dark:hover:text-(--primary-ink) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)';
+    const title = document.createElement('span');
+    title.className = 'truncate';
+    title.textContent = post.title;
+    const dateEl = document.createElement('span');
+    dateEl.className = 'text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap';
+    dateEl.textContent = dateStr;
+    link.append(title, dateEl);
+    return link;
+  }
+
+  function renderPostLinks(postsList, posts) {
+    postsList.replaceChildren(...posts.map(createPostLink));
+  }
+
   // 显示当月所有文章
   function showMonthlyPosts(currentMonthPosts) {
     const postsWrapper = document.getElementById('calendar-posts');
@@ -469,18 +489,10 @@ const postUrlPrefix = url("/posts/");
     if (postsWrapper) {
       postsWrapper.style.display = currentMonthPosts.length > 0 ? 'block' : 'none';
     }
-    
+
     if (postsList) {
-      postsList.innerHTML = currentMonthPosts.map(post => {
-        const date = new Date(post.published);
-        const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-        return `
-        <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)">
-          <span class="truncate">${post.title}</span>
-          <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-        </a>
-      `}).join('');
-      
+      renderPostLinks(postsList, currentMonthPosts);
+
       // 显示/隐藏分割线
       if (divider) {
         divider.style.display = currentMonthPosts.length > 0 ? 'block' : 'none';
@@ -531,15 +543,7 @@ const postUrlPrefix = url("/posts/");
           }
 
           // 渲染文章列表
-          postsList.innerHTML = posts.map(post => {
-            const date = new Date(post.published);
-            const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-            return `
-            <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)">
-              <span class="truncate">${post.title}</span>
-              <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-            </a>
-          `}).join('');
+          renderPostLinks(postsList, posts);
           
           // 显示分割线
           if (divider) {

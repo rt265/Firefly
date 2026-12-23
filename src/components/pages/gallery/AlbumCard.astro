@@ -68,7 +68,7 @@ const coverClass = gridCoverFullWidth
       </>
     ) : (
       <div class="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-        <Icon name="material-symbols:photo-library" class="text-gray-400 text-6xl" />
+        <Icon name="tabler:library-photo" class="text-gray-400 text-6xl" />
       </div>
     )}
 
@@ -76,7 +76,7 @@ const coverClass = gridCoverFullWidth
     <div class="absolute inset-0 pointer-events-none z-10 transition group-hover:bg-black/30" />
     <div class="absolute inset-0 pointer-events-none z-20 flex items-center justify-center">
       <Icon
-        name="material-symbols:chevron-right-rounded"
+        name="tabler:chevron-right"
         class="transition opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 text-white text-5xl"
       />
     </div>
@@ -98,7 +98,7 @@ const coverClass = gridCoverFullWidth
   <div class="p-4 flex flex-col flex-1 min-h-0">
     <a
       href={detailUrl}
-      class="album-card-title font-bold text-[1.35rem] leading-[1.75rem] text-black/90 dark:text-white/90 line-clamp-1 hover:text-(--primary) transition-colors"
+      class="album-card-title font-bold text-[1.35rem] leading-[1.75rem] text-black/90 dark:text-white/90 line-clamp-1 hover:text-(--primary-ink) transition-colors"
     >
       {name}
     </a>
@@ -108,15 +108,15 @@ const coverClass = gridCoverFullWidth
       {date && (
         <div class="flex items-center">
           <div class="meta-icon">
-            <Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl" />
+            <Icon name="tabler:calendar-month" class="text-xl" />
           </div>
-          <span class="text-50 text-sm font-medium">{date}</span>
+          <span class="text-60 text-sm font-medium">{date}</span>
         </div>
       )}
       {visibleTags.length > 0 && (
         <div class="flex items-center">
           <div class="meta-icon">
-            <Icon name="material-symbols:tag-rounded" class="text-xl" />
+            <Icon name="tabler:tag" class="text-xl" />
           </div>
           <span class="flex flex-row flex-nowrap items-center">
             {visibleTags.map((tag, i) => (
@@ -124,11 +124,11 @@ const coverClass = gridCoverFullWidth
                 {i !== 0 && (
                   <span class="mx-1.5 text-sm font-medium text-(--meta-divider)">/</span>
                 )}
-                <span class="text-50 text-sm font-medium whitespace-nowrap">{tag}</span>
+                <span class="text-60 text-sm font-medium whitespace-nowrap">{tag}</span>
               </span>
             ))}
             {hiddenTagCount > 0 && (
-              <span class="ml-1.5 text-50 text-sm font-medium">+{hiddenTagCount}</span>
+              <span class="ml-1.5 text-60 text-sm font-medium">+{hiddenTagCount}</span>
             )}
           </span>
         </div>
@@ -144,17 +144,17 @@ const coverClass = gridCoverFullWidth
     <!-- 底部：地点（左）+ 查看详情（右） -->
     <div class="mt-auto pt-4 flex items-center gap-2">
       {location && (
-        <span class="album-card-location flex items-center gap-1 min-w-0 text-50 text-sm font-medium">
-          <Icon name="material-symbols:location-on-outline-rounded" class="text-base shrink-0" />
+        <span class="album-card-location flex items-center gap-1 min-w-0 text-60 text-sm font-medium">
+          <Icon name="tabler:map-pin" class="text-base shrink-0" />
           <span class="truncate">{location}</span>
         </span>
       )}
       <a
         href={detailUrl}
-        class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-(--primary) transition-colors"
+        class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-(--primary-ink) transition-colors"
       >
         {i18n(I18nKey.galleryEnterAlbum)}
-        <Icon name="material-symbols:chevron-right-rounded" class="text-sm" />
+        <Icon name="tabler:chevron-right" class="text-sm" />
       </a>
     </div>
   </div>

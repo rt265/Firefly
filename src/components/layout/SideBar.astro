@@ -99,9 +99,9 @@ const getComponentsByPosition = (
 	return { topComponents, stickyComponents };
 };
 
-// 获取动画延迟（硬编码）
-const getAnimationDelay = (index: number): string => {
-	return `${index * ANIMATION_DELAY_UNIT}ms`;
+// 获取错峰动画样式（CSS 侧由 sibling-index() 或回退的自定义属性计算）
+const getAnimationStyle = (index: number): string => {
+	return `--sibling-index: ${index + 1}; --onload-stagger-step: ${ANIMATION_DELAY_UNIT}ms;`;
 };
 
 // 判断当前页面是否为文章/项目详情页（服务端渲染时确定）
@@ -120,7 +120,7 @@ const getComponentProps = (
 ): Record<string, unknown> => {
 	const baseProps: Record<string, unknown> = {
 		class: "onload-animation",
-		style: `animation-delay: ${getAnimationDelay(index)}`,
+		style: getAnimationStyle(index),
 		widgetConfig: config,
 	};
 

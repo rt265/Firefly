@@ -13,10 +13,10 @@ const totalPosts = seriesList.reduce((sum, series) => sum + series.count, 0);
 <MainGridLayout title={i18n(I18nKey.series)} description={i18n(I18nKey.allSeries)}>
     <!-- 页面标题 -->
     <div class="card-base px-8 py-6 mb-4">
-        <div class="text-2xl font-bold text-(--primary) mb-2">
+        <div class="text-2xl font-bold text-(--primary-ink) mb-2">
             {i18n(I18nKey.series)}
         </div>
-        <p class="text-30 text-sm">
+        <p class="text-60 text-sm">
             {i18n(I18nKey.allSeries)} · {totalPosts} {i18n(I18nKey.postsCount)}
         </p>
     </div>
@@ -34,20 +34,20 @@ const totalPosts = seriesList.reduce((sum, series) => sum + series.count, 0);
                                 class="series-acc-header group flex w-full items-center gap-3 p-5 md:p-6 pb-3 cursor-pointer select-none text-left transition"
                             >
                                 <span class="shrink-0 w-12 h-12 rounded-full bg-(--primary)/10 group-hover:bg-(--primary)/20 flex items-center justify-center transition-colors">
-                                    <Icon name="material-symbols:layers" aria-hidden="true" class="text-2xl text-(--primary)" />
+                                    <Icon name="tabler:layers-subtract" aria-hidden="true" class="text-2xl text-(--primary-ink)" />
                                 </span>
                                 <span class="flex-1 min-w-0">
-                                    <span class="block text-lg font-bold text-90 truncate group-hover:text-(--primary) transition">
+                                    <span class="block text-lg font-bold text-90 truncate group-hover:text-(--primary-ink) transition">
                                         {series.name}
                                     </span>
-                                    <span class="block text-sm text-30 mt-0.5 transition group-hover:text-(--primary)/60">
+                                    <span class="block text-sm text-60 mt-0.5 transition group-hover:text-(--primary-ink)">
                                         {series.count} {i18n(I18nKey.postsCount)}
                                     </span>
                                 </span>
                                 <Icon
-                                    name="material-symbols:keyboard-arrow-down-rounded"
+                                    name="tabler:arrow-badge-down"
                                     aria-hidden="true"
-                                    class="acc-arrow shrink-0 text-[1.25rem] text-30 group-hover:text-(--primary) transition-transform duration-300"
+                                    class="acc-arrow shrink-0 text-[1.25rem] text-black/40 dark:text-white/40 group-hover:text-(--primary-ink) transition-transform duration-300"
                                 />
                             </button>
 
@@ -57,7 +57,7 @@ const totalPosts = seriesList.reduce((sum, series) => sum + series.count, 0);
                                         series.posts.map((post, idx) => (
                                             <li>
                                                 <a
-                                                    href={getPostUrlBySlug(post.id)}
+                                                    href={getPostUrlBySlug(post.data.slug || post.id)}
                                                     class:list={[
                                                         "group flex items-center gap-3 px-3 py-3 -mx-1 rounded-lg transition-all",
                                                         "hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98]",
@@ -65,16 +65,16 @@ const totalPosts = seriesList.reduce((sum, series) => sum + series.count, 0);
                                                             "border-b border-dashed border-(--line-divider)",
                                                     ]}
                                                 >
-                                                    <span class="shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary) flex items-center justify-center text-sm font-bold transition">
+                                                    <span class="shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary-ink) flex items-center justify-center text-sm font-bold transition">
                                                         {idx + 1}
                                                     </span>
-                                                    <span class="flex-1 min-w-0 font-bold text-sm text-black/75 dark:text-white/75 truncate transition group-hover:text-(--primary)">
+                                                    <span class="flex-1 min-w-0 font-bold text-sm text-black/75 dark:text-white/75 truncate transition group-hover:text-(--primary-ink)">
                                                         {post.data.title}
                                                     </span>
                                                     <Icon
-                                                        name="material-symbols:chevron-right-rounded"
+                                                        name="tabler:arrow-badge-right"
                                                         aria-hidden="true"
-                                                        class="shrink-0 text-xl text-black/15 dark:text-white/15 transition group-hover:text-(--primary) group-hover:translate-x-0.5"
+                                                        class="shrink-0 text-xl text-black/40 dark:text-white/40 transition group-hover:text-(--primary-ink) group-hover:translate-x-0.5"
                                                     />
                                                 </a>
                                             </li>
@@ -88,8 +88,8 @@ const totalPosts = seriesList.reduce((sum, series) => sum + series.count, 0);
             </div>
         ) : (
             <div class="card-base px-8 py-12 text-center">
-                <Icon name="material-symbols:layers" class="text-5xl text-30 mx-auto mb-4" />
-                <p class="text-30">{i18n(I18nKey.noSeries)}</p>
+                <Icon name="tabler:layers-subtract" class="text-5xl text-30 mx-auto mb-4" />
+                <p class="text-60">{i18n(I18nKey.noSeries)}</p>
             </div>
         )
     }

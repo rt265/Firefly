@@ -539,4 +539,11 @@ export const ko: Translation = {
 	[Key.exitImmersiveReading]: "몰입형 읽기 종료",
 	[Key.tocExpand]: "목차 펼치기",
 	[Key.tocCollapse]: "목차 접기",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "결과 {count}개",
+	[Key.carouselPlay]: "배경 화면 캐러셀 재생",
+	[Key.carouselPause]: "배경 화면 캐러셀 일시정지",
+	[Key.skipToContent]: "본문으로 건너뛰기",
+	[Key.mainNavigation]: "주요 내비게이션",
 };

@@ -28,18 +28,18 @@ const postUrl = sourceLink || decodeURIComponent(Astro.url.toString());
 function getLicenseIcon(name: string): string {
 	const n = name.toLowerCase();
 	if (/cc0|creative commons zero/.test(n)) {
-		return "fa7-brands:creative-commons-zero";
+		return "tabler:creative-commons-zero";
 	}
 	if (/public domain|公共领域/.test(n)) {
-		return "fa7-brands:creative-commons-pd";
+		return "tabler:no-copyright";
 	}
 	if (/^cc($|[\s-])|creative commons|知识共享/.test(n)) {
-		return "fa7-brands:creative-commons";
+		return "tabler:creative-commons";
 	}
 	if (/\b(mit|apache|bsd|isc|mulan|unlicense)\b|gpl|mpl\b/.test(n)) {
-		return "fa7-brands:osi";
+		return "tabler:brand-open-source";
 	}
-	return "fa7-regular:copyright";
+	return "tabler:copyright";
 }
 
 // 文章单独指定的许可证按名称自动匹配；站点默认许可证优先使用配置中的自定义图标
@@ -54,12 +54,12 @@ const licenseIcon = licenseName
   <div class="transition font-bold text-black/75 dark:text-white/75">
     {title}
   </div>
-  <a href={postUrl} class="link text-(--primary) break-all">
+  <a href={postUrl} class="link text-(--primary-ink) break-all">
     {postUrl}
   </a>
   <div class="flex flex-col sm:flex-row gap-3 sm:gap-6 mt-2">
     <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
+      <div class="transition text-60 text-sm">
         {i18n(I18nKey.author)}
       </div>
       <div class="transition text-black/75 dark:text-white/75 line-clamp-2">
@@ -67,7 +67,7 @@ const licenseIcon = licenseName
       </div>
     </div>
     <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
+      <div class="transition text-60 text-sm">
         {i18n(I18nKey.publishedAt)}
       </div>
       <div class="transition text-black/75 dark:text-white/75 line-clamp-2">
@@ -75,13 +75,13 @@ const licenseIcon = licenseName
       </div>
     </div>
     <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
+      <div class="transition text-60 text-sm">
         {i18n(I18nKey.license)}
       </div>
       <a
         href={licenseName ? licenseUrl || undefined : licenseConf.url}
         target="_blank"
-        class="link text-(--primary) line-clamp-2"
+        class="link text-(--primary-ink) line-clamp-2"
         >{licenseName || licenseConf.name}</a
       >
     </div>

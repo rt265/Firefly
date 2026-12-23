@@ -542,4 +542,11 @@ export const en: Translation = {
 	[Key.exitImmersiveReading]: "Exit Immersive Reading",
 	[Key.tocExpand]: "Expand directory",
 	[Key.tocCollapse]: "Collapse directory",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "{count} results",
+	[Key.carouselPlay]: "Play wallpaper carousel",
+	[Key.carouselPause]: "Pause wallpaper carousel",
+	[Key.skipToContent]: "Skip to main content",
+	[Key.mainNavigation]: "Main navigation",
 };

@@ -543,4 +543,11 @@ export const es: Translation = {
 	[Key.exitImmersiveReading]: "Salir de la lectura inmersiva",
 	[Key.tocExpand]: "Desplegar índice",
 	[Key.tocCollapse]: "Contraer índice",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "{count} resultados",
+	[Key.carouselPlay]: "Reproducir carrusel de fondo",
+	[Key.carouselPause]: "Pausar carrusel de fondo",
+	[Key.skipToContent]: "Saltar al contenido principal",
+	[Key.mainNavigation]: "Navegación principal",
 };

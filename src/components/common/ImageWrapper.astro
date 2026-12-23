@@ -20,7 +20,7 @@ interface Props {
 	position?: string;
 	basePath?: string;
 	loading?: "lazy" | "eager";
-	fetchpriority?: "high" | "low" | "auto";
+	fetchpriority?: "high" | "low";
 	// 响应式图像属性
 	layout?: ResponsiveImageLayout;
 	usePicture?: boolean;
@@ -43,7 +43,7 @@ const {
 	position = "center",
 	basePath = "/",
 	loading = "lazy",
-	fetchpriority = "auto",
+	fetchpriority,
 	layout = "constrained",
 	usePicture = true,
 	formats = getImageFormats(),

@@ -5,9 +5,14 @@
 	overflow-y: auto;
 	overflow-x: hidden;
 	-webkit-overflow-scrolling: touch;
-	scroll-behavior: smooth;
 	/* 滚到顶/底后不再把滚动传导给页面 */
 	overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.toc-scroll-container {
+		scroll-behavior: smooth;
+	}
 }
 
 /* TOC 内容容器 */

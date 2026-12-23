@@ -21,6 +21,8 @@ interface Props {
 	layout?: ResponsiveImageLayout;
 	formats?: ImageFormat[];
 	loading?: "lazy" | "eager";
+	fetchpriority?: "high" | "low";
+	fadeIn?: boolean;
 	apiUrls?: string[];
 	// 高度跟随图片本身宽高比（不裁上下，只裁两边），用于文章详情页封面
 	naturalHeight?: boolean;
@@ -36,6 +38,8 @@ const {
 	layout = "constrained",
 	formats = getImageFormats(),
 	loading = "lazy",
+	fetchpriority,
+	fadeIn = true,
 	apiUrls = [],
 	naturalHeight = false,
 } = Astro.props;
@@ -53,8 +57,9 @@ const isLocal = !(
 const isPublic = src.startsWith("/");
 
 // 图片样式
-const imageClass =
-	"w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-out";
+const imageClass = fadeIn
+	? "w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-out"
+	: "w-full h-full object-cover";
 const imageStyle = `object-position: ${position};`;
 
 // LQIP 渐变占位
@@ -112,6 +117,8 @@ const remoteReferrerPolicy =
 			class="w-full h-full"
 			position={position}
 			loading={loading}
+			fetchpriority={fetchpriority}
+			fadeIn={fadeIn}
 			formats={formats}
 			quality={quality}
 			layout={layout}
@@ -131,7 +138,10 @@ const remoteReferrerPolicy =
 			alt={alt || ""}
 			class={imageClass}
 			style={imageStyle}
+			width={preview ? 828 : undefined}
+			height={preview ? 414 : undefined}
 			loading={loading}
+			fetchpriority={fetchpriority}
 			decoding="async"
 			data-cover-img
 			data-remote="true"

@@ -97,6 +97,12 @@ dynamic-feed {
 	gap: 0.875rem;
 }
 
+/* 屏外动态延迟渲染；带锚点定位时关闭，避免占位高度影响定位精度 */
+.page-feed:not(.page-feed-anchored) > .page-entry:nth-child(n + 4) {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 18rem;
+}
+
 .page-entry {
 	display: block;
 	box-sizing: border-box;
@@ -149,7 +155,7 @@ dynamic-feed {
 }
 
 .page-author:hover {
-	color: var(--primary);
+	color: var(--primary-ink);
 }
 
 .page-identity strong {
@@ -179,7 +185,7 @@ dynamic-feed {
 }
 
 .page-time:hover {
-	color: var(--primary);
+	color: var(--primary-ink);
 }
 
 .page-location {
@@ -223,7 +229,7 @@ dynamic-feed {
 	flex: 0 0 2.5rem;
 	align-items: center;
 	justify-content: center;
-	color: var(--primary);
+	color: var(--primary-ink);
 	opacity: 0.55;
 	pointer-events: none;
 }
@@ -236,7 +242,7 @@ dynamic-feed {
 	padding: 0.125rem 0.375rem;
 	border-radius: 0.25rem;
 	background: color-mix(in srgb, var(--primary) 10%, transparent);
-	color: var(--primary);
+	color: var(--primary-ink);
 	font-weight: 500;
 	line-height: 1;
 }
@@ -435,7 +441,7 @@ dynamic-feed {
 	padding-inline: 0.55rem;
 	border-radius: 999px;
 	background: color-mix(in srgb, var(--primary) 12%, transparent);
-	color: var(--primary);
+	color: var(--primary-ink);
 	font-size: 0.75rem;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
@@ -544,7 +550,7 @@ dynamic-feed {
 .page-comment-toggle:focus-visible,
 .page-inline-comments[data-expanded="true"] .page-comment-toggle {
 	background: transparent;
-	color: var(--primary);
+	color: var(--primary-ink);
 }
 
 .page-comment-chevron {
@@ -671,7 +677,7 @@ dynamic-feed {
 }
 
 :root.dark .page-author:hover {
-	color: var(--primary);
+	color: var(--primary-ink);
 }
 
 :root.dark .page-search input,

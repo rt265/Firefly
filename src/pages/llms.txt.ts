@@ -1,7 +1,7 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getSortedPosts } from "@utils/content-utils";
-import { url } from "@utils/url-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
 import type { APIRoute } from "astro";
 import { siteConfig } from "@/config";
 
@@ -115,7 +115,8 @@ export const GET: APIRoute = async ({ site }) => {
 	}
 	lines.push("", "## Recent Posts");
 	for (const post of recentPosts) {
-		const link = abs(url(`/posts/${post.id}/`));
+		const link = new URL(getPostUrlBySlug(post.data.slug || post.id), base)
+			.href;
 		const desc = post.data.description || "";
 		lines.push(
 			desc
@@ -127,7 +128,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const body = `${lines.join("\n")}\n`;
 	// 前置 UTF-8 BOM：静态托管或 Windows 编辑器对无 BOM 的 .txt 默认按本地编码(ANSI/GBK)解码，
 	// BOM 使浏览器与编辑器都能稳定识别为 UTF-8，避免中文乱码。
-	return new Response(`﻿${body}`, {
+	return new Response(`\uFEFF${body}`, {
 		headers: { "Content-Type": "text/plain; charset=utf-8" },
 	});
 };

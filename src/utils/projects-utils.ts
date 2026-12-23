@@ -80,30 +80,30 @@ const PROJECT_STATUS_META: Record<
 > = {
 	planning: {
 		key: I18nKey.projectStatusPlanning,
-		icon: "material-symbols:schedule",
+		icon: "tabler:clock",
 		className:
 			"bg-neutral-200/80 text-neutral-600 dark:bg-neutral-700/60 dark:text-neutral-300",
 		// 封面覆盖用：近实色 + 白字
-		coverClassName: "bg-neutral-500/85 text-white dark:bg-neutral-600/85",
+		coverClassName: "bg-neutral-600/90 text-white dark:bg-neutral-700/90",
 	},
 	developing: {
 		key: I18nKey.projectStatusDeveloping,
-		icon: "material-symbols:code",
-		className: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-		coverClassName: "bg-amber-500/90 text-white dark:bg-amber-600/90",
+		icon: "tabler:code",
+		className: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+		coverClassName: "bg-amber-700/95 text-white dark:bg-amber-800/95",
 	},
 	published: {
 		key: I18nKey.projectStatusPublished,
-		icon: "material-symbols:rocket-launch",
-		className: "bg-green-500/15 text-green-600 dark:text-green-400",
-		coverClassName: "bg-green-600/90 text-white dark:bg-green-700/90",
+		icon: "tabler:rocket",
+		className: "bg-green-500/15 text-green-800 dark:text-green-300",
+		coverClassName: "bg-green-700/95 text-white dark:bg-green-800/95",
 	},
 	archived: {
 		key: I18nKey.projectStatusArchived,
-		icon: "material-symbols:archive",
+		icon: "tabler:archive",
 		className:
 			"bg-neutral-200/80 text-neutral-600 dark:bg-neutral-700/60 dark:text-neutral-300",
-		coverClassName: "bg-neutral-500/85 text-white dark:bg-neutral-600/85",
+		coverClassName: "bg-neutral-600/90 text-white dark:bg-neutral-700/90",
 	},
 };
 
@@ -113,7 +113,7 @@ export const PROJECT_STATUS_KEYS: string[] = Object.keys(PROJECT_STATUS_META);
 const NEUTRAL_STATUS_CLASS =
 	"bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300";
 const NEUTRAL_COVER_CLASS =
-	"bg-neutral-500/85 text-white dark:bg-neutral-600/85";
+	"bg-neutral-600/90 text-white dark:bg-neutral-700/90";
 
 /**
  * 解析项目状态：标准 key 返回本地化文案 + 配色 + 图标；未知字符串原样显示（中性灰）。

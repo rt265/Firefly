@@ -531,4 +531,11 @@ export const zh_TW: Translation = {
 	[Key.exitImmersiveReading]: "退出沉浸閱讀",
 	[Key.tocExpand]: "展開目錄",
 	[Key.tocCollapse]: "摺疊目錄",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "找到 {count} 筆結果",
+	[Key.carouselPlay]: "播放桌布輪播",
+	[Key.carouselPause]: "暫停桌布輪播",
+	[Key.skipToContent]: "跳至主要內容",
+	[Key.mainNavigation]: "主導覽",
 };

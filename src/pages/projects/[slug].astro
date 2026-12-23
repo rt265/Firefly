@@ -72,9 +72,9 @@ const visibleTags = tags || [];
       <!-- 返回列表 -->
       <a
         href={url("/projects/")}
-        class="inline-flex items-center gap-1.5 text-sm text-(--primary) hover:underline mb-4"
+        class="inline-flex items-center gap-1.5 text-sm text-(--primary-ink) hover:underline mb-4"
       >
-        <Icon name="material-symbols:arrow-back" class="text-base" />
+        <Icon name="tabler:arrow-left" class="text-base" />
         {i18n(I18nKey.projectBack)}
       </a>
 
@@ -101,16 +101,16 @@ const visibleTags = tags || [];
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
           <div class="flex items-center">
             <div class="meta-icon">
-              <Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl" />
+              <Icon name="tabler:calendar-month" class="text-xl" />
             </div>
-            <time datetime={published.toISOString()} class="text-50 text-sm font-medium">
+            <time datetime={published.toISOString()} class="text-60 text-sm font-medium">
               {formatDateToYYYYMMDD(published)}
             </time>
           </div>
           {visibleTags.length > 0 && (
             <div class="flex items-center">
               <div class="meta-icon">
-                <Icon name="material-symbols:tag-rounded" class="text-xl" />
+                <Icon name="tabler:tag" class="text-xl" />
               </div>
               <span class="flex flex-wrap items-center">
                 {visibleTags.map((tag, i) => (
@@ -118,7 +118,7 @@ const visibleTags = tags || [];
                     {i !== 0 && (
                       <span class="mx-1.5 text-sm font-medium text-(--meta-divider)">/</span>
                     )}
-                    <span class="text-50 text-sm font-medium whitespace-nowrap">{tag}</span>
+                    <span class="text-60 text-sm font-medium whitespace-nowrap">{tag}</span>
                   </span>
                 ))}
               </span>
@@ -146,8 +146,8 @@ const visibleTags = tags || [];
                   class:list={[
                     "inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors",
                     isFirst
-                      ? "bg-(--primary) text-white dark:text-black/70 hover:bg-(--primary)/80"
-                      : "border border-(--primary)/40 text-(--primary) hover:bg-(--primary)/10",
+                      ? "bg-(--primary) text-(--on-primary) hover:bg-(--primary)/80"
+                      : "border border-(--primary)/40 text-(--primary-ink) hover:bg-(--primary)/10",
                   ]}
                 >
                   {resolvedIcon.kind === "icon" && <Icon name={resolvedIcon.value} class="text-base" />}

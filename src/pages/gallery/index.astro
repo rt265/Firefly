@@ -35,7 +35,7 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
       <div class="mb-4">
         <div class="page-heading">
           <div class="page-icon" aria-hidden="true">
-            <Icon name="material-symbols:photo-library" />
+            <Icon name="tabler:library-photo" />
           </div>
           <div>
             <h2>{title}</h2>
@@ -49,14 +49,14 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
         <gallery-filter class="mb-6">
           <div class="relative mb-3">
             <Icon
-              name="material-symbols:search"
-              class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
+              name="tabler:search"
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 text-lg pointer-events-none"
             />
             <input
               type="text"
               data-search
               placeholder={i18n(I18nKey.searchAlbums)}
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-black/60 dark:placeholder-white/60 focus:border-(--primary-ink) focus:ring-1 focus:ring-(--primary-ink) outline-none transition-all duration-200 text-sm"
             />
           </div>
           {allTags.length > 0 && (
@@ -101,14 +101,14 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
           ))}
         </div>
         {/* 搜索无结果提示 */}
-        <div class="albums-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
-          <Icon name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
+        <div class="albums-empty hidden flex-col items-center justify-center py-12 text-neutral-500 dark:text-neutral-400">
+          <Icon name="tabler:search-off" class="text-4xl mb-3" />
           <div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
         </div>
       </>
     ) : (
-      <div class="card-base flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
-        <Icon name="material-symbols:photo-library" class="text-6xl mb-4 opacity-50" />
+      <div class="card-base flex flex-col items-center justify-center py-16 text-neutral-500 dark:text-neutral-400">
+        <Icon name="tabler:library-photo" class="text-6xl mb-4 opacity-50" />
         <p class="text-lg">{i18n(I18nKey.galleryNoAlbums)}</p>
       </div>
     )}
@@ -198,5 +198,4 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
       customElements.define("gallery-filter", GalleryFilter);
     }
   </script>
-
 </MainGridLayout>

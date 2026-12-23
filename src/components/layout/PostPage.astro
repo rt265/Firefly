@@ -2,12 +2,17 @@
 import type { CollectionEntry } from "astro:content";
 import { getPostUrlBySlug } from "@utils/url-utils";
 import PostCard from "@/components/layout/PostCard.astro";
-import { siteConfig } from "@/config";
+import {
+	backgroundWallpaper,
+	displaySettingsConfig,
+	siteConfig,
+} from "@/config";
 
 const { page } = Astro.props;
 
-let delay = 0;
-const interval = 50;
+const hasWallpaper =
+	displaySettingsConfig.wallpaperModeSwitchable ||
+	backgroundWallpaper.mode !== "none";
 
 // 类型别名避免Fragment语法问题
 type PostEntry = CollectionEntry<"posts">;
@@ -47,15 +52,15 @@ const coverPositionClass =
         category={entry.data.category}
         published={entry.data.published}
         updated={entry.data.updated}
-        url={getPostUrlBySlug(entry.id)}
+        url={getPostUrlBySlug(entry.data.slug || entry.id)}
         image={entry.data.image}
         description={entry.data.description}
         draft={entry.data.draft}
         pinned={entry.data.pinned}
         password={!!entry.data.password}
-        loading={index < 2 ? "eager" : "lazy"}
+        loading={!hasWallpaper && index === 0 ? "eager" : "lazy"}
         class:list="onload-animation post-card-item"
-        style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
+        style={`--sibling-index: ${index + 1}; --onload-stagger-step: 50ms;`}
       />
     ))
   }
@@ -336,6 +341,13 @@ const coverPositionClass =
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--post-card-min-width, 320px), 1fr));
     gap: 1rem;
+  }
+
+  /* 列表模式与普通网格模式屏外卡片延迟渲染；瀑布流模式需要实时测量卡片高度，不启用 */
+  .list-mode > .post-card-item:nth-child(n + 4),
+  #post-list-container.grid-mode[data-masonry-enabled="false"] > .post-card-item:nth-child(n + 4) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 14rem;
   }
 
   /* 移动端列表模式下缩小元数据 */

@@ -19,12 +19,20 @@
     @apply text-3xl;
   }
 
-  h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
+    @apply relative pl-4;
+
+    &::before {
+      @apply content-[''] absolute left-0 rounded-full bg-(--primary);
+      top: 0.2em;
+      bottom: 0.2em;
+      width: 0.25rem;
+    }
+
     .anchor {
       @apply transition! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
 
@@ -35,23 +43,21 @@
 
     &:hover {
       .anchor {
-        @apply opacity-100!;
+          @apply opacity-100!;
       }
     }
   }
 
   a:not(.no-styling) {
-    @apply relative bg-none font-medium text-(--primary) underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
+    @apply relative bg-none font-medium text-(--primary-ink) underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     word-break: break-word;
 
     &:hover,
     &:active {
-      @apply decoration-transparent;
       background: var(--btn-plain-bg-hover);
-      border-bottom: 1px dashed var(--link-hover);
-      text-decoration: none;
+      text-decoration-color: var(--link-hover);
     }
   }
 
@@ -59,17 +65,15 @@
     @apply bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-md overflow-hidden;
 
     /* 行内代码走 fontConfig.codeFont（--font-code 由 FontSetup.astro 输出），带等宽保底 */
-    font-family: var(
-      --font-code,
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      "Courier New",
-      monospace
-    );
+    font-family: var(--font-code,
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Monaco,
+        Consolas,
+        "Liberation Mono",
+        "Courier New",
+        monospace);
 
     &:before {
       content: none;
@@ -97,7 +101,7 @@
   }
 
   /* 行内代码保留连续空格；代码块（pre > code）不受影响 */
-  :not(pre) > code {
+  :not(pre)>code {
     white-space: break-spaces;
   }
 
@@ -108,13 +112,18 @@
   ul,
   ol {
     li::marker {
-      @apply text-(--primary);
+      @apply text-(--primary-ink);
     }
   }
 
   blockquote {
     @apply not-italic border-transparent relative;
     font-weight: inherit;
+
+    /* 引用正文调淡，与正文区分；blockquote.admonition（:::指令）除外 */
+    &:not(.admonition) {
+      color: color-mix(in srgb, var(--tw-prose-body) 75%, transparent);
+    }
 
     &:before {
       @apply content-[''] absolute -left-1 block transition bg-(--btn-regular-bg) h-full w-1 rounded-full;
@@ -142,19 +151,19 @@
 
   .image-grid {
     @apply items-stretch;
-    
+
     center {
       @apply h-full w-full;
-      
+
       figure {
         @apply flex flex-col h-full w-full m-0 p-0;
-        
+
         img {
           @apply object-cover w-full grow rounded-xl m-0;
           /* 使图片自动填满所在网格高度（自适应裁剪居中，不拉伸变形） */
           height: 100%;
         }
-        
+
         figcaption {
           @apply mt-2 mb-0;
         }
@@ -180,7 +189,7 @@
     border-radius: calc(var(--radius-large) - 0.5rem);
   }
 
-  .horizontal-scroll-container > table {
+  .horizontal-scroll-container>table {
     @apply my-0;
   }
 
@@ -226,4 +235,3 @@ body.wallpaper-transparent .custom-md {
     background-color: color-mix(in oklch, var(--btn-plain-bg-active) 68%, transparent);
   }
 }
-

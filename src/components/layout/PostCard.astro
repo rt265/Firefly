@@ -123,25 +123,26 @@ const minutes = remarkPluginFrontmatter.minutes;
       },
     ]}
   >
-    <a
-      href={url}
+    <h2
       class="post-card-title transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-(--primary) dark:hover:text-(--primary)
+        hover:text-(--primary-ink) dark:hover:text-(--primary-ink)
         active:text-(--title-active) dark:active:text-(--title-active)
         before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
         before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block"
     >
-      {title}
+      <a href={url} class="block w-full">
+        {title}
 
-      {
-        password && (
-          <Icon
-            name="material-symbols:lock-outline"
-            class="inline text-2xl align-middle -translate-y-px"
-          />
-        )
-      }
-    </a>
+        {
+          password && (
+            <Icon
+              name="tabler:lock"
+              class="inline text-2xl align-middle -translate-y-px"
+            />
+          )
+        }
+      </a>
+    </h2>
 
     <!-- metadata -->
     <PostMetadata
@@ -168,7 +169,6 @@ const minutes = remarkPluginFrontmatter.minutes;
         "transition text-75 md:pr-4 description grow",
         { "description-clamped": shouldClampDescription },
       ]}
-      title={descriptionText}
     >
       {descriptionText}
     </div>
@@ -186,9 +186,9 @@ const minutes = remarkPluginFrontmatter.minutes;
             href={getTagUrl(tag)}
             aria-label={`View all posts with the ${tag.trim()} tag`}
             class:list={[
-              "transition text-xs font-medium",
+              "transition text-[0.8rem] font-medium",
               bottomTagsAsText
-                ? "text-50 hover:text-(--primary)"
+                ? "text-60 hover:text-(--primary-ink)"
                 : "tag-item px-2.5 py-1",
             ]}
           >
@@ -201,7 +201,7 @@ const minutes = remarkPluginFrontmatter.minutes;
             class:list={[
               "text-xs font-medium",
               bottomTagsAsText
-                ? "text-50"
+                ? "text-60"
                 : "tag-item tag-item-static px-2.5 py-1",
             ]}
           >
@@ -221,7 +221,7 @@ const minutes = remarkPluginFrontmatter.minutes;
         showWords={statsShowWords}
         showReadingTime={statsShowReadingTime}
         showIcons={siteConfig.postListLayout.showStatsIcons}
-        className="stats mt-auto pt-3 text-black/30 dark:text-white/30 gap-x-2"
+        className="stats mt-auto pt-3 text-60 gap-x-2"
       />
     )}
   </div>
@@ -242,7 +242,7 @@ const minutes = remarkPluginFrontmatter.minutes;
         <div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition" />
         <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
           <Icon
-            name="material-symbols:chevron-right-rounded"
+            name="tabler:arrow-badge-right"
             class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl"
           />
         </div>
@@ -253,6 +253,8 @@ const minutes = remarkPluginFrontmatter.minutes;
           class="w-full h-full transition-transform duration-300 group-hover:scale-110 group-active:scale-115"
           preview={true}
           loading={loading}
+          fetchpriority={loading === "eager" ? "high" : undefined}
+          fadeIn={loading !== "eager"}
           apiUrls={apiUrls}
         />
       </a>
@@ -272,8 +274,8 @@ const minutes = remarkPluginFrontmatter.minutes;
         ]}
       >
         <Icon
-          name="material-symbols:chevron-right-rounded"
-          class="transition text-(--primary) text-4xl mx-auto"
+          name="tabler:arrow-badge-right"
+          class="transition text-(--primary-ink) text-4xl mx-auto"
         />
       </a>
     )

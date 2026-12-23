@@ -91,6 +91,7 @@
 			el.className = "diagram-ctrl-btn";
 			el.textContent = b[0];
 			el.title = b[1];
+			el.setAttribute("aria-label", b[1]);
 			el.addEventListener("click", (e) => {
 				e.preventDefault();
 				e.stopPropagation();
@@ -148,8 +149,9 @@
 		var currentTarget = selectTarget(container);
 		if (!currentTarget) return;
 
-		const overlay = document.createElement("div");
-		overlay.className = "diagram-fullscreen-overlay";
+		const dialog = document.createElement("dialog");
+		dialog.className = "diagram-fullscreen-dialog";
+		dialog.setAttribute("aria-label", "图表全屏查看");
 
 		const content = document.createElement("div");
 		content.className = "diagram-fs-content";
@@ -188,12 +190,7 @@
 			apply();
 		};
 		const close = () => {
-			document.removeEventListener("keydown", onKey);
-			overlay.remove();
-			overlays.delete(overlay);
-		};
-		const onKey = (e) => {
-			if (e.key === "Escape") close();
+			if (dialog.open) dialog.close();
 		};
 
 		[
@@ -201,12 +198,14 @@
 			["−", "缩小", () => zoom(1 / SCALE_STEP)],
 			["↺", "重置", rst],
 			["✕", "关闭", close],
-		].forEach((b) => {
+		].forEach((b, index) => {
 			const el = document.createElement("button");
 			el.type = "button";
 			el.className = "diagram-ctrl-btn";
 			el.textContent = b[0];
 			el.title = b[1];
+			el.setAttribute("aria-label", b[1]);
+			if (index === 3) el.autofocus = true;
 			el.addEventListener("click", (e) => {
 				e.preventDefault();
 				e.stopPropagation();
@@ -308,21 +307,27 @@
 			{ passive: false },
 		);
 
-		// 背景点击关闭
-		overlay.addEventListener("click", (e) => {
-			if (e.target === overlay) close();
+		// 点击全屏遮罩空白处关闭；全屏 dialog 自身承接点击，Esc 由原生 dialog 处理
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog) close();
+		});
+		dialog.addEventListener("close", () => {
+			dialog.remove();
+			overlays.delete(dialog);
 		});
 
-		overlay.appendChild(content);
-		overlay.appendChild(fsControls);
-		document.body.appendChild(overlay);
-		overlays.add(overlay);
-		document.addEventListener("keydown", onKey);
+		dialog.appendChild(content);
+		dialog.appendChild(fsControls);
+		document.body.appendChild(dialog);
+		overlays.add(dialog);
+		dialog.showModal();
 	}
 
 	function closeAll() {
-		overlays.forEach((o) => {
-			o.remove();
+		Array.from(overlays).forEach((dialog) => {
+			if (dialog.open) dialog.close();
+			dialog.remove();
+			overlays.delete(dialog);
 		});
 		overlays.clear();
 	}

@@ -103,7 +103,7 @@ function goToPage(page: number) {
 }
 </script>
 
-<div class="media-section" class:hidden={!isActive} data-section={sectionId}>
+<div class={["media-section", { "hidden": !isActive }]} data-section={sectionId}>
   {#if safeItems.length > 0}
     <FilterControls
       filters={filters}

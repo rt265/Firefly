@@ -90,11 +90,26 @@ export function setHue(hue: number): void {
 	r.style.setProperty("--hue", String(hue));
 }
 
+function syncColorSchemeMeta(theme: LIGHT_DARK_MODE): void {
+	const meta = document.querySelector<HTMLMetaElement>(
+		'meta[name="color-scheme"]',
+	);
+	if (!meta) return;
+	meta.content =
+		theme === DARK_MODE
+			? "dark"
+			: theme === LIGHT_MODE
+				? "light"
+				: "light dark";
+}
+
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 	// 检查是否在浏览器环境中
 	if (typeof document === "undefined") {
 		return;
 	}
+
+	syncColorSchemeMeta(theme);
 
 	// 解析主题
 	const resolvedTheme = resolveTheme(theme);
@@ -157,19 +172,15 @@ let systemThemeListener:
 	| null = null;
 
 export function setTheme(theme: LIGHT_DARK_MODE): void {
-	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-
-	// 先应用主题
+	// 先应用主题，即使存储不可用也要保证当前页面生效
 	applyThemeToDocument(theme);
 
 	// 保存到localStorage
-	localStorage.setItem("theme", theme);
+	try {
+		localStorage.setItem("theme", theme);
+	} catch {
+		// 存储被禁用时仅本次会话生效
+	}
 
 	// 如果切换到 system 模式，需要监听系统主题变化
 	if (theme === SYSTEM_MODE) {
@@ -258,17 +269,20 @@ export function getStoredTheme(): LIGHT_DARK_MODE {
 	) {
 		return getDefaultTheme();
 	}
-	return (
-		(localStorage.getItem("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
-	);
+	try {
+		return (
+			(localStorage.getItem("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
+		);
+	} catch {
+		return getDefaultTheme();
+	}
 }
+
+let storageListenerInitialized = false;
 
 // 初始化主题监听器（用于页面加载后）
 export function initThemeListener(): void {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
+	if (typeof window === "undefined") {
 		return;
 	}
 
@@ -278,6 +292,26 @@ export function initThemeListener(): void {
 	if (theme === SYSTEM_MODE) {
 		setupSystemThemeListener();
 	}
+
+	if (storageListenerInitialized) {
+		return;
+	}
+	storageListenerInitialized = true;
+
+	// 其他标签页修改主题时同步当前页面
+	window.addEventListener("storage", (event) => {
+		if (event.key !== null && event.key !== "theme") {
+			return;
+		}
+		const newTheme = getStoredTheme();
+		applyThemeToDocument(newTheme);
+		if (newTheme === SYSTEM_MODE) {
+			setupSystemThemeListener();
+		} else {
+			cleanupSystemThemeListener();
+		}
+		window.dispatchEvent(new CustomEvent("theme-change"));
+	});
 }
 
 // Wallpaper mode functions
@@ -762,7 +796,11 @@ export function applyGradientEnabledToDocument(enabled: boolean): void {
 
 // Sakura effect functions
 export function getDefaultSakuraEnabled(): boolean {
-	return sakuraConfig?.enable ?? false;
+	if (typeof window === "undefined") return sakuraConfig?.enable ?? false;
+	const reducedMotion =
+		typeof window.matchMedia === "function" &&
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	return (sakuraConfig?.enable ?? false) && !reducedMotion;
 }
 
 export function getStoredSakuraEnabled(): boolean {

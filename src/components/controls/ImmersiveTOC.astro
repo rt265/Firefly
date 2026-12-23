@@ -29,10 +29,9 @@ const items = encrypted ? [] : computeTocItems(headings, { maxLevel: 3 });
       <!-- 目录开关（沉浸态下显示，可折叠/展开目录栏） -->
       <FloatingButton
         id="immersive-toc-toggle-btn"
-        icon="material-symbols:format-list-bulleted"
-        toggleIcon="material-symbols:close"
+        icon="tabler:list"
+        toggleIcon="tabler:playlist-x"
         ariaLabel={i18n(I18nKey.immersiveReading)}
-        onclick="window.toggleImmersiveTOC()"
         class="hide"
       />
 
@@ -44,7 +43,6 @@ const items = encrypted ? [] : computeTocItems(headings, { maxLevel: 3 });
             class="immersive-toc-toggle"
             type="button"
             aria-label={i18n(I18nKey.immersiveReading)}
-            onclick="window.toggleImmersiveTOC()"
           >
             ×
           </button>

@@ -33,24 +33,6 @@ export default function rehypeEmailProtection(options = {}) {
 		return method === "rot13" ? rot13Encode(str) : base64Encode(str);
 	};
 
-	// 生成解码 JavaScript 代码
-	const generateDecodeScript = () => {
-		if (method === "rot13") {
-			return `
-        function decodeRot13(str) {
-          return str.replace(/[a-zA-Z]/g, function(char) {
-            const start = char <= 'Z' ? 65 : 97;
-            return String.fromCharCode(((char.charCodeAt(0) - start + 13) % 26) + start);
-          });
-        }
-        const decodedEmail = decodeRot13(encodedEmail);
-      `;
-		}
-		return `
-      const decodedEmail = atob(encodedEmail);
-    `;
-	};
-
 	return (tree) => {
 		let hasEmailLinks = false;
 
@@ -81,19 +63,7 @@ export default function rehypeEmailProtection(options = {}) {
 					...otherProperties,
 					href: "#",
 					"data-encoded-email": encodedEmail,
-					onclick: `
-          (function() {
-            const encodedEmail = this.getAttribute('data-encoded-email');
-            ${generateDecodeScript()}
-            this.href = 'mailto:' + decodedEmail;
-            this.removeAttribute('data-encoded-email');
-            this.removeAttribute('onclick');
-            this.click();
-            return false;
-          }).call(this);
-        `
-						.replace(/\s+/g, " ")
-						.trim(),
+					"data-encoded-email-method": method,
 				},
 				node.children,
 			);

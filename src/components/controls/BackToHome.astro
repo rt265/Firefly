@@ -8,9 +8,8 @@ import { url } from "@/utils/url-utils";
 
 <FloatingButton
   id="back-to-home-btn"
-  icon="material-symbols:home-outline-rounded"
+  icon="tabler:pokeball"
   ariaLabel={i18n(I18nKey.home)}
-  onclick="backToHome()"
   class="hide"
 />
 
@@ -47,6 +46,7 @@ import { url } from "@/utils/url-utils";
   // 防止 Swup 切页重跑脚本时重复注册监听器（守卫只包监听器注册，上面每次重跑仍需刷新当前页面状态）
   if (!window.__backToHomeInit) {
     window.__backToHomeInit = true;
+    document.getElementById("back-to-home-btn")?.addEventListener("click", () => window.backToHome());
     // Re-check on view transitions or swup navigation
     document.addEventListener("astro:page-load", updateBackToHomeVisibility);
     document.addEventListener("swup:contentReplaced", updateBackToHomeVisibility);

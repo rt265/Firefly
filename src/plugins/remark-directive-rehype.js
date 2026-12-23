@@ -32,12 +32,29 @@ const ADMONITION_TYPES = [
 
 export function parseDirectiveNode() {
 	return (tree) => {
-		visit(tree, (node) => {
+		visit(tree, (node, index, parent) => {
 			if (
 				node.type === "containerDirective" ||
 				node.type === "leafDirective" ||
 				node.type === "textDirective"
 			) {
+				// 正文中的「12:30」会被解析为无 label、无属性的 textDirective，
+				// 直接转标签会生成 <30> 这样的非法元素，这里还原为文本。
+				if (
+					node.type === "textDirective" &&
+					node.children.length === 0 &&
+					Object.keys(node.attributes || {}).length === 0 &&
+					parent &&
+					typeof index === "number"
+				) {
+					parent.children[index] = {
+						type: "text",
+						value: `:${node.name}`,
+						position: node.position,
+					};
+					return;
+				}
+
 				const name = node.name ? node.name.toLowerCase() : "";
 
 				// 检查是否是 Admonition 类型

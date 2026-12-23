@@ -33,37 +33,42 @@ const labels = {
   <!-- Lock UI -->
   <div id="password-ui" class="flex justify-center py-16 px-4">
     <div class="card-base flex flex-col items-center gap-3 max-w-100 w-full p-8">
-      <Icon name="material-symbols:shield-lock" class="text-8xl text-(--primary)" />
+      <Icon name="tabler:shield-lock-filled" class="text-8xl text-(--primary-ink)" />
 
-      <h2 class="text-lg font-bold text-black/80 dark:text-white/80 m-0">{labels.protected}</h2>
-      <p class="text-sm text-black/40 dark:text-white/40 text-center m-0">{labels.desc}</p>
+      <h2 id="password-title" class="text-lg font-bold text-black/80 dark:text-white/80 m-0">{labels.protected}</h2>
+      <p class="text-sm text-60 text-center m-0">{labels.desc}</p>
 
       {hint && (
-        <p class="text-xs text-black/30 dark:text-white/30 text-center m-0">{labels.hint}: {hint}</p>
+        <p id="password-hint" class="text-xs text-60 text-center m-0">{labels.hint}: {hint}</p>
       )}
 
-      <form id="password-form" class="w-full mt-2 space-y-2">
+      <form id="password-form" aria-labelledby="password-title" class="w-full mt-2 space-y-2">
+        <label for="password-input" class="block text-left text-xs font-medium text-black/60 dark:text-white/60">
+          {labels.placeholder}
+        </label>
         <input
           id="password-input"
           name="password"
           type="password"
           placeholder={labels.placeholder}
-          autocomplete="off"
-          class="w-full px-3 py-2 rounded-lg text-sm bg-black/5 dark:bg-white/10
+          autocomplete="current-password"
+          required
+          aria-describedby={hint ? "password-hint password-error" : "password-error"}
+          class="w-full px-3 py-2 rounded-lg text-base bg-black/5 dark:bg-white/10
                  border border-black/8 dark:border-white/8
-                 text-black/80 dark:text-white/80 placeholder-black/25 dark:placeholder-white/25
-                 outline-hidden focus:border-(--primary) transition"
+                 text-black/80 dark:text-white/80 placeholder-black/60 dark:placeholder-white/60
+                 focus:border-(--primary-ink) transition"
         />
         <button
           type="submit"
-          class="w-full py-2 rounded-lg text-sm font-medium bg-(--primary) text-white dark:text-black/70
+          class="w-full py-2 rounded-lg text-sm font-medium bg-(--primary) text-(--on-primary)
                  hover:opacity-85 active:scale-[0.98] transition-all"
         >
           {labels.submit}
         </button>
       </form>
 
-      <p id="password-error" class="text-xs text-red-500 dark:text-red-400 m-0 hidden">{labels.error}</p>
+      <p id="password-error" role="alert" aria-live="assertive" class="text-xs text-red-500 dark:text-red-400 m-0 hidden">{labels.error}</p>
     </div>
   </div>
 
@@ -136,12 +141,17 @@ const labels = {
   }
 
   function showError() {
+    input.setAttribute('aria-invalid', 'true');
     errorEl.classList.remove('hidden');
+    input.focus();
   }
 
   function hideError() {
+    input.removeAttribute('aria-invalid');
     errorEl.classList.add('hidden');
   }
+
+  input.addEventListener('input', hideError);
 
   function base64ToBytes(b64) {
     var bin = atob(b64);

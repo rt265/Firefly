@@ -126,7 +126,7 @@ async function getFaviconAsLogo(): Promise<{
 	// 优先取最大 raster；若无 raster（纯 .ico/.svg），则取面积最大的那个
 	const favicon =
 		rasters[0]?.f ||
-		[...areas].sort((a, b) => b.w * b.h - a.w * a.h)[0]?.f ||
+		areas.toSorted((a, b) => b.w * b.h - a.w * a.h)[0]?.f ||
 		candidates[0];
 	if (!favicon) return null;
 
@@ -181,10 +181,7 @@ async function computeSiteLogo(): Promise<{
 	if (logo) {
 		if (logo.type === "url") return { url: logo.value };
 		if (logo.type === "image") {
-			const info = await getLocalImageInfo(logo.value, "", siteConfig.site_url);
-			return info
-				? { url: info.url, width: info.width, height: info.height }
-				: null;
+			return toAbsoluteImageInfo(logo.value, "", siteConfig.site_url);
 		}
 		// icon 类型无图片 URL → 落到 favicon 兜底
 	}

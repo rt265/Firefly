@@ -2,18 +2,24 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { onMount } from "svelte";
+import { fromAction } from "svelte/attachments";
 import Icon from "@/components/common/Icon.svelte";
 import type { SearchResult } from "@/global";
+import { safeHighlight } from "@/utils/safe-html";
 import { url as formatUrl } from "@/utils/url-utils";
 
 // --- Props ---
-export let title = i18n(I18nKey.search);
-export let description = "";
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+let { title = i18n(I18nKey.search), description = "" }: Props = $props();
 
 // --- State ---
-let keyword = "";
-let results: SearchResult[] = [];
-let isSearching = false;
+let keyword = $state("");
+let results = $state<SearchResult[]>([]);
+let isSearching = $state(false);
 let initialized = false;
 
 // 在客户端获取 URL 参数
@@ -116,65 +122,80 @@ const handleInput = () => {
     <!-- Title Section -->
     <div class="mb-4">
         <div class="flex items-center gap-3 mb-3">
-            <div class="h-8 w-8 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70">
-                <Icon icon="material-symbols:search" class="text-[1.5rem]"></Icon>
+            <div class="h-8 w-8 rounded-lg bg-(--primary) flex items-center justify-center text-(--on-primary)">
+                <Icon icon="tabler:search" class="text-[1.5rem]"></Icon>
             </div>
-            <div class="text-3xl font-bold text-90">
+            <h1 class="text-3xl font-bold text-90">
                 {title}
-            </div>
+            </h1>
         </div>
         {#if description}
-            <p class="text-base text-50 leading-relaxed">
+            <p class="text-base text-60 leading-relaxed">
                 {description}
             </p>
         {/if}
     </div>
 
     <!-- Search Bar -->
-    <div class="relative flex">
-        <div class="relative flex-1">
+    <search class="relative flex">
+        <form action={formatUrl("/search/")} method="GET" class="relative flex-1">
+            <label for="advanced-search-input" class="sr-only">{i18n(I18nKey.search)}</label>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Icon icon="material-symbols:search" class="text-2xl text-50" />
+                <Icon icon="tabler:search" class="text-2xl text-60" />
             </div>
             <input
-                type="text"
-                class="block w-full p-4 pl-10 text-sm bg-transparent border border-black/10 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-(--primary) focus:border-(--primary) hover:border-black/20 dark:hover:border-white/20 text-75 placeholder:opacity-50 transition-colors outline-hidden"
+                id="advanced-search-input"
+                type="search"
+                name="q"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+                class="block w-full p-4 pl-10 text-base bg-transparent border border-black/10 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-(--primary-ink) focus:border-(--primary-ink) hover:border-black/20 dark:hover:border-white/20 text-75 transition-colors"
                 placeholder={i18n(I18nKey.search)}
                 bind:value={keyword}
-                on:input={handleInput}
+                oninput={handleInput}
             >
-        </div>
-    </div>
+        </form>
+    </search>
 </div>
 
 <div class="grid grid-cols-1 gap-4">
     <!-- Results Area -->
     <div>
+        <div class="sr-only" role="status" aria-live="polite">
+            {#if isSearching}
+                {i18n(I18nKey.searchLoading)}
+            {:else if results.length > 0}
+                {i18n(I18nKey.searchResultsCount).replace('{count}', String(results.length))}
+            {:else if keyword.trim()}
+                {i18n(I18nKey.searchNoResults)}
+            {/if}
+        </div>
         {#if isSearching}
             <div class="flex justify-center py-10">
-                <Icon icon="svg-spinners:ring-resize" class="text-4xl text-(--primary)" />
+                <Icon icon="svg-spinners:ring-resize" class="text-4xl text-(--primary-ink)" />
             </div>
         {:else if results.length > 0}
             <div class="space-y-4">
                 {#each results as result}
                     <div class="card-base p-6 block rounded-(--radius-large)">
                         <a href={result.url} class="block group">
-                            <h5 class="mb-2 text-2xl font-bold tracking-tight text-90 group-hover:text-(--primary) transition-colors">
-                                {@html result.meta.title}
-                            </h5>
-                            <p class="font-normal text-75">
-                                {@html result.excerpt}
+                            <h2 class="mb-2 text-2xl font-bold tracking-tight text-90 group-hover:text-(--primary-ink) transition-colors" {@attach fromAction(safeHighlight, () => result.meta.title)}>
+                            </h2>
+                            <p class="font-normal text-75" {@attach fromAction(safeHighlight, () => result.excerpt)}>
                             </p>
                         </a>
                     </div>
                 {/each}
             </div>
         {:else if keyword}
-            <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
+            <div class="card-base p-10 text-center text-60 rounded-(--radius-large)">
                 {i18n(I18nKey.searchNoResults)}
             </div>
         {:else}
-             <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
+             <div class="card-base p-10 text-center text-60 rounded-(--radius-large)">
                 {i18n(I18nKey.searchTypeSomething)}
             </div>
         {/if}
@@ -185,7 +206,7 @@ const handleInput = () => {
     /* 关键字高亮效果 - 主题色 */
     :global(mark) {
         background: transparent;
-        color: var(--primary);
+        color: var(--primary-ink);
         font-weight: 600;
         padding: 0 0.1em;
     }

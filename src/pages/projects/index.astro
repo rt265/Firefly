@@ -48,7 +48,7 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 		<header class="card-base page-header">
 			<div class="page-heading">
 				<div class="page-icon" aria-hidden="true">
-					<Icon name="material-symbols:rocket-launch" />
+					<Icon name="tabler:rocket" />
 				</div>
 				<div>
 					<h2>{title}</h2>
@@ -56,7 +56,7 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 				</div>
 			</div>
 			<div class="page-count" aria-label={title}>
-				<Icon name="material-symbols:rocket-launch" />
+				<Icon name="tabler:rocket" />
 				<strong>{projectMeta.length}</strong>
 				<span>{title}</span>
 			</div>
@@ -64,14 +64,14 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 		<project-filter style="grid-column: 1 / -1">
 			<div class="relative mb-3">
 				<Icon
-					name="material-symbols:search"
-					class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
+					name="tabler:search"
+					class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 text-lg pointer-events-none"
 				/>
 				<input
 					type="text"
 					data-search
 					placeholder={i18n(I18nKey.projectSearch)}
-					class="w-full pl-10 pr-4 py-2 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+					class="w-full pl-10 pr-4 py-2 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-black/60 dark:placeholder-white/60 focus:border-(--primary-ink) focus:ring-1 focus:ring-(--primary-ink) outline-none transition-all duration-200 text-sm"
 				/>
 			</div>
 			<div class="flex flex-wrap items-center gap-2">
@@ -113,15 +113,15 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 				))}
 			</div>
 		) : (
-			<div class="card-base flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
-				<Icon name="material-symbols:rocket-launch" class="text-6xl mb-4 opacity-50" />
+			<div class="card-base flex flex-col items-center justify-center py-16 text-neutral-500 dark:text-neutral-400">
+				<Icon name="tabler:rocket" class="text-6xl mb-4 opacity-50" />
 				<p class="text-lg">{i18n(I18nKey.projectEmpty)}</p>
 			</div>
 		)}
 
 		<!-- 筛选无结果空态 -->
-		<div class="projects-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
-			<Icon name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
+		<div class="projects-empty hidden flex-col items-center justify-center py-12 text-neutral-500 dark:text-neutral-400">
+			<Icon name="tabler:search-off" class="text-4xl mb-3" />
 			<div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
 		</div>
 	</section>

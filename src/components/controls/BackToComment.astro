@@ -4,9 +4,8 @@ import FloatingButton from "@/components/common/FloatingButton.astro";
 
 <FloatingButton
   id="back-to-comment-btn"
-  icon="mingcute:comment-line"
+  icon="tabler:message"
   ariaLabel="Scroll to comments"
-  onclick="scrollToCommentSection()"
   class="hide"
 />
 
@@ -44,6 +43,7 @@ import FloatingButton from "@/components/common/FloatingButton.astro";
   // 防止 Swup 切页重跑脚本时重复注册监听器（上面每次重跑仍需刷新当前页面状态）
   if (!window.__backToCommentInit) {
     window.__backToCommentInit = true;
+    document.getElementById("back-to-comment-btn")?.addEventListener("click", () => window.scrollToCommentSection());
     document.addEventListener("astro:page-load", updateCommentButtonVisibility);
     document.addEventListener("swup:contentReplaced", updateCommentButtonVisibility);
     document.addEventListener("swup:enable", updateCommentButtonVisibility);

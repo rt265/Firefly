@@ -18,6 +18,44 @@ import {
 } from "@/utils/setting-utils";
 import { pathsEqual, url } from "@/utils/url-utils";
 
+type SchedulerWithYield = {
+	yield?: () => Promise<void>;
+};
+
+const PAGE_TRANSITION_TARGETS = [
+	".content-panel",
+	"#wallpaper-wrapper",
+	".banner-home-text-overlay",
+	".banner-page-title-overlay",
+	".banner-post-meta-overlay",
+] as const;
+
+/** 让出主线程到下一帧绘制；支持时优先使用 scheduler.yield() */
+async function yieldToMain(): Promise<void> {
+	const scheduler = (window as Window & { scheduler?: SchedulerWithYield })
+		.scheduler;
+	if (typeof scheduler?.yield === "function") {
+		await scheduler.yield();
+		return;
+	}
+	await new Promise<void>((resolve) => {
+		requestAnimationFrame(() => resolve());
+	});
+}
+
+/** 等待页面切换过渡动画完成；没有运行中的过渡时等待下一帧 */
+async function afterPageTransition(): Promise<void> {
+	const animations = PAGE_TRANSITION_TARGETS.flatMap((selector) => {
+		const el = document.querySelector(selector);
+		return el ? el.getAnimations() : [];
+	}).filter((animation) => animation.playState === "running");
+	if (animations.length === 0) {
+		await yieldToMain();
+		return;
+	}
+	await Promise.allSettled(animations.map((animation) => animation.finished));
+}
+
 /**
  * 进度条：WAAPI 驱动 transform/opacity（合成线程动画）。
  * 替代原 width 关键帧 + `void offsetWidth` 强制回流方案——后者在大型文章 DOM 上
@@ -219,7 +257,7 @@ function registerSwupHooks(): void {
 
 		// 过渡结束后再量一次，避免顶部组件未就绪时读到 offsetHeight=0 而误删 mb-4
 		// (sticky 与 top 组件之间间距只在 refreshSidebarStickyState 里恢复，延迟补偿一次更稳)
-		window.setTimeout(() => updateSidebarComponentsVisibility(), 300);
+		void afterPageTransition().then(() => updateSidebarComponentsVisibility());
 
 		// 页面切换完成后，同步全屏模式的标题视差位移（Swup 已替换容器内容）
 		updateFullscreenTitleParallax();
@@ -237,21 +275,25 @@ function registerSwupHooks(): void {
 		// 在移动端恢复文章列表容器的过渡动画（在主内容区位置动画完成后）
 		const isMobile = window.innerWidth < 1024;
 		if (isMobile) {
-			setTimeout(() => {
+			void afterPageTransition().then(() => {
 				const postListContainer = document.getElementById(
 					"post-list-container",
 				);
 				if (postListContainer) {
 					postListContainer.style.transition = "";
 				}
-			}, 600); // 等待主内容区动画完成（0.4s + 0.1s delay + 100ms buffer）
+			});
 		}
 
 		// 同步主题状态 - 解决从首页进入文章页面时代码块渲染问题
+		let savedTheme: string | null = null;
+		try {
+			savedTheme = localStorage.getItem("theme");
+		} catch {
+			savedTheme = null;
+		}
 		const storedTheme =
-			localStorage.getItem("theme") ||
-			siteConfig.themeColor.defaultMode ||
-			"light";
+			savedTheme || siteConfig.themeColor.defaultMode || "light";
 		let isDark = false;
 
 		// 处理 system 模式
@@ -272,7 +314,7 @@ function registerSwupHooks(): void {
 		}
 
 		// 检查当前页面是否为文章页面，如果是则触发自定义事件用于初始化评论系统
-		setTimeout(() => {
+		void afterPageTransition().then(() => {
 			if (document.getElementById("tcomment")) {
 				// 触发自定义事件，通知评论系统页面已完全加载
 				const pageLoadedEvent = new CustomEvent("firefly:page:loaded", {
@@ -282,23 +324,18 @@ function registerSwupHooks(): void {
 					},
 				});
 				document.dispatchEvent(pageLoadedEvent);
-				console.log(
-					"Layout: 触发 firefly:page:loaded 事件，路径:",
-					window.location.pathname,
-				);
 			}
-		}, 300);
+		});
 	});
 	window.swup.hooks.on("visit:end", (_visit: { to: { url: string } }) => {
 		// Finish progress bar（WAAPI：快速填满后淡出）
 		finishProgressBar();
 
-		setTimeout(() => {
-			// Just make the transition looks better
+		void afterPageTransition().then(() => {
 			// 移除页面切换保护，恢复过渡动画
 			document.documentElement.classList.remove("is-page-transitioning");
 			scrollFunction();
-		}, 200);
+		});
 	});
 }
 

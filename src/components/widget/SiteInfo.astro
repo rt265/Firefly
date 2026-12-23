@@ -1,5 +1,4 @@
 ---
-import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { Icon } from "astro-icon/components";
 import ci from "ci-info";
@@ -10,6 +9,7 @@ import { i18n } from "@/i18n/translation";
 import type { WidgetComponentConfig } from "@/types/config";
 import { detectBuildPlatform } from "@/utils/build-platform";
 import { formatDateI18nWithTime } from "@/utils/date-utils";
+import pkg from "../../../package.json";
 
 interface Props {
 	class?: string;
@@ -24,13 +24,7 @@ const showTitle = widgetConfig?.showTitle !== false;
 // ---- 构建时收集版本和环境信息 ----
 
 // 博客版本（从 package.json 读取）
-let blogVersion = "unknown";
-try {
-	const pkg = JSON.parse(
-		readFileSync(new URL("../../../package.json", import.meta.url), "utf-8"),
-	);
-	blogVersion = pkg.version || "Firefly unknown";
-} catch {}
+const blogVersion = pkg.version || "Firefly unknown";
 
 // Astro 版本（从已安装的 astro 包读取）
 let astroVersion = "unknown";
@@ -54,7 +48,7 @@ if (pnpmMatch) {
 // 构建时间
 const buildTime = formatDateI18nWithTime(new Date());
 
-// 构建平台检测（使用 ci-info 自动识别 CI 环境）
+// 构建平台检测
 const unknownBuildPlatform =
 	widgetConfig?.specificConfig?.siteInfo?.unknownBuildPlatform || "Unknown CI";
 const buildPlatform = detectBuildPlatform({
@@ -94,20 +88,15 @@ const licenseName = licenseConfig.enable ? licenseConfig.name : "None";
 // 始终显示的项目（列表）
 const mainItems = [
 	{
-		icon: "material-symbols:cloud-outline",
+		icon: "tabler:server",
 		label: i18n(I18nKey.siteInfoBuildPlatform),
 		value: buildPlatform,
 	},
 	{
-		icon: "mdi:clover",
+		icon: "tabler:clover-filled",
 		label: i18n(I18nKey.siteInfoBlogVersion),
 		value: `Firefly v${blogVersion}`,
 		href: "https://github.com/CuteLeaf/Firefly",
-	},
-	{
-		icon: "material-symbols:copyright-outline",
-		label: i18n(I18nKey.siteInfoLicense),
-		value: licenseName,
 	},
 ];
 
@@ -120,23 +109,23 @@ const detailItems: {
 	fullWidth?: boolean;
 }[] = [
 	{
-		icon: "material-symbols:language",
+		icon: "tabler:world",
 		label: i18n(I18nKey.siteInfoDomain),
 		value: siteDomain,
 		fullWidth: true,
 	},
 	{
-		icon: "mdi:clover",
-		label: "Firefly",
-		value: `v${blogVersion}`,
+		icon: "tabler:device-laptop",
+		label: i18n(I18nKey.siteInfoSystem),
+		value: systemInfo,
 	},
 	{
-		icon: "material-symbols:rocket-launch-outline",
+		icon: "tabler:rocket",
 		label: i18n(I18nKey.siteInfoAstroVersion),
 		value: `v${astroVersion}`,
 	},
 	{
-		icon: "fa7-brands:node-js",
+		icon: "tabler:brand-nodejs",
 		label: i18n(I18nKey.siteInfoNodeVersion),
 		value: nodeVersion,
 	},
@@ -146,15 +135,15 @@ const detailItems: {
 		value: pnpmVersion,
 	},
 	{
-		icon: "material-symbols:build-outline",
+		icon: "tabler:tool",
 		label: i18n(I18nKey.siteInfoBuildTime),
 		value: buildTime,
 		fullWidth: true,
 	},
 	{
-		icon: "material-symbols:computer-outline",
-		label: i18n(I18nKey.siteInfoSystem),
-		value: systemInfo,
+		icon: "tabler:copyright",
+		label: i18n(I18nKey.siteInfoLicense),
+		value: licenseName,
 		fullWidth: true,
 	},
 ];
@@ -174,7 +163,7 @@ const detailItems: {
         mainItems.map((item: { icon: string; label: string; value: string; href?: string }) => (
           <div class="flex items-center justify-between px-3 py-2 rounded-lg">
             <div class="flex items-center gap-2.5">
-              <div class="text-(--primary) text-lg">
+              <div class="text-(--primary-ink) text-lg">
                 <Icon name={item.icon} />
               </div>
               <span class="text-neutral-700 dark:text-neutral-300 font-medium text-sm">
@@ -186,7 +175,7 @@ const detailItems: {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-xs font-bold text-neutral-900 dark:text-neutral-100 text-right max-w-[55%] truncate hover:text-(--primary) transition-colors"
+                class="text-xs font-bold text-neutral-900 dark:text-neutral-100 text-right max-w-[55%] truncate hover:text-(--primary-ink) transition-colors"
                 title={item.value}
               >
                 {item.value}
@@ -218,7 +207,7 @@ const detailItems: {
                   "flex flex-col items-center gap-1 py-2 px-1 rounded-lg bg-neutral-100/60 dark:bg-neutral-800/50",
                   { "col-span-2": item.fullWidth }
                 ]}>
-                  <div class="text-(--primary) text-lg">
+                  <div class="text-(--primary-ink) text-lg">
                     <Icon name={item.icon} />
                   </div>
                   <span class="text-xs text-neutral-500 dark:text-neutral-400">
@@ -240,10 +229,10 @@ const detailItems: {
         </div>
       </div>
       <button
-        class="site-info-toggle-btn btn-plain rounded-lg w-full h-8 flex items-center justify-center gap-1.5 mt-1 text-(--primary) text-sm cursor-pointer"
+        class="site-info-toggle-btn btn-plain rounded-lg w-full h-8 flex items-center justify-center gap-1.5 mt-1 text-(--primary-ink) text-sm cursor-pointer"
       >
         <Icon
-          name="material-symbols:keyboard-arrow-down-rounded"
+          name="tabler:arrow-badge-down"
           class="site-info-toggle-icon w-6 h-6 transition-transform duration-200"
         />
         <span class="site-info-toggle-text"></span>

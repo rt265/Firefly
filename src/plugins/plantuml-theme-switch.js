@@ -32,7 +32,7 @@
 			container.dataset.errorShown = "true";
 			const wrapper = container.querySelector(".diagram-wrapper");
 			if (!wrapper) return;
-			wrapper.innerHTML = "";
+			wrapper.replaceChildren();
 			const errorBox = document.createElement("div");
 			errorBox.className = "plantuml-error";
 			const msg = document.createElement("p");
@@ -44,7 +44,7 @@
 				event.preventDefault();
 				event.stopPropagation();
 				delete container.dataset.errorShown;
-				wrapper.innerHTML = "";
+				wrapper.replaceChildren();
 				const newImg = new Image();
 				newImg.className = "plantuml-image";
 				newImg.alt = img.alt;

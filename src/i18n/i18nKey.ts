@@ -523,6 +523,11 @@ enum I18nKey {
 	exitImmersiveReading = "exitImmersiveReading",
 	tocExpand = "tocExpand",
 	tocCollapse = "tocCollapse",
+	searchResultsCount = "searchResultsCount",
+	carouselPlay = "carouselPlay",
+	carouselPause = "carouselPause",
+	skipToContent = "skipToContent",
+	mainNavigation = "mainNavigation",
 }
 
 export default I18nKey;

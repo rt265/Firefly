@@ -2,6 +2,7 @@ import {
 	registerContentOverflowListeners,
 	scheduleContentOverflowEnhancements,
 } from "@/utils/content-overflow-utils";
+import { initEmailLinkProtection } from "@/utils/email-utils";
 import {
 	initializeFloatingPanels,
 	setClickOutsideToClose,
@@ -30,6 +31,7 @@ export function initLayout(): void {
 	window.__fireflyLayoutInit = true;
 
 	initializeFloatingPanels();
+	initEmailLinkProtection();
 
 	setClickOutsideToClose("display-setting", [
 		"display-setting",

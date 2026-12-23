@@ -9,7 +9,7 @@
 }
 .tag-item:hover {
     background: color-mix(in srgb, var(--btn-content) 18%, transparent);
-    color: var(--primary);
+    color: var(--primary-ink);
 }
 .tag-item:active {
     background: color-mix(in srgb, var(--btn-content) 24%, transparent);

@@ -1,35 +1,38 @@
 <script lang="ts">
+import { onMount } from "svelte";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import type { StandardizedAnime } from "@/types/bilibili";
+import { enableClosedByAnyFallback } from "@/utils/dialog-utils";
 
 interface Props {
 	anime: StandardizedAnime | null;
 	onclose: () => void;
 }
 
-let { anime, onclose }: Props = $props();
+let { anime, onclose: onClose }: Props = $props();
+let dialogEl = $state<HTMLDialogElement | undefined>();
 
-/** 将元素挂载到 body，脱离 overflow:hidden 容器 */
-function portal(node: HTMLElement) {
-	document.body.appendChild(node);
-	return {
-		destroy() {
-			node.remove();
-		},
-	};
+$effect(() => {
+	if (!dialogEl) return;
+	if (anime) {
+		if (!dialogEl.open) dialogEl.showModal();
+	} else if (dialogEl.open) {
+		dialogEl.close();
+	}
+});
+
+onMount(() => {
+	if (!dialogEl) return;
+	return enableClosedByAnyFallback(dialogEl);
+});
+
+function handleClose() {
+	if (anime) onClose();
 }
 
-function handleBackdropClick(e: MouseEvent) {
-	if (e.target === e.currentTarget) {
-		onclose();
-	}
-}
-
-function handleKeydown(e: KeyboardEvent) {
-	if (e.key === "Escape") {
-		onclose();
-	}
+function closeDialog() {
+	if (dialogEl?.open) dialogEl.close();
 }
 
 const SEASON_TYPE_I18N: Record<number, I18nKey> = {
@@ -59,23 +62,19 @@ function getTypeColor(seasonType: number): string {
 }
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
-
-{#if anime}
-	<div
-		use:portal
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-		onclick={handleBackdropClick}
-		onkeydown={handleKeydown}
-		role="dialog"
-		aria-modal="true"
-		tabindex="-1"
-	>
-		<div class="relative w-full max-w-lg max-h-[90vh] overflow-hidden rounded-xl sm:rounded-2xl bg-(--card-bg) border border-(--line-divider) shadow-2xl animate-in scale-90 sm:scale-100">
+<dialog
+	bind:this={dialogEl}
+	closedby="any"
+	aria-labelledby="bilibili-detail-title"
+	class="m-auto w-full max-w-lg max-h-[90vh] overflow-visible border-0 bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+	onclose={handleClose}
+>
+	{#if anime}
+		<div class="relative w-full max-h-[90vh] overflow-hidden rounded-xl sm:rounded-2xl bg-(--card-bg) border border-(--line-divider) shadow-2xl animate-in scale-90 sm:scale-100">
 			<!-- 关闭按钮 -->
 			<button
 				class="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
-				onclick={onclose}
+				onclick={closeDialog}
 				aria-label={i18n(I18nKey.animeClose)}
 			>
 				<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,9 +113,9 @@ function getTypeColor(seasonType: number): string {
 				<!-- 详情 -->
 				<div class="flex-1 p-4 sm:p-6 overflow-y-auto max-h-[60vh] md:max-h-none">
 					<!-- 标题 -->
-					<h2 class="mb-1 text-xl sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+					<h1 id="bilibili-detail-title" class="mb-1 text-xl sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100">
 						{anime.title}
-					</h2>
+					</h1>
 					{#if anime.originalTitle && anime.originalTitle !== anime.title}
 						<p class="mb-4 text-sm text-neutral-500 dark:text-neutral-400">
 							{anime.originalTitle}
@@ -161,7 +160,7 @@ function getTypeColor(seasonType: number): string {
 						href={anime.link}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--primary) px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-(--primary)/90 hover:shadow-lg"
+						class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--primary) px-6 py-3 text-sm font-semibold text-(--on-primary) transition-all hover:bg-(--primary)/90 hover:shadow-lg"
 					>
 						<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -172,8 +171,8 @@ function getTypeColor(seasonType: number): string {
 				</div>
 			</div>
 		</div>
-	</div>
-{/if}
+	{/if}
+</dialog>
 
 <style>
 	@keyframes animate-in {
@@ -188,5 +187,10 @@ function getTypeColor(seasonType: number): string {
 	}
 	.animate-in {
 		animation: animate-in 0.2s ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.animate-in {
+			animation: none;
+		}
 	}
 </style>

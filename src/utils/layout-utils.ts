@@ -36,8 +36,9 @@ export const getBackgroundImages = (): BackgroundImages => {
 			isMultiple: desktopImages.length > 1 || mobileImages.length > 1,
 		};
 	}
-	// 如果是字符串或数组，同时用于桌面端和移动端
-	const images = toArray(bgSrc as string | string[]);
+	// 仅字符串或数组可直接作为背景图片；其他配置对象可能只包含视频地址
+	const images =
+		typeof bgSrc === "string" || Array.isArray(bgSrc) ? toArray(bgSrc) : [];
 	return {
 		desktop: images,
 		mobile: images,

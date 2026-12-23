@@ -1,6 +1,10 @@
 /**
  * Memos API 客户端适配器
  * 直接从 Memos API 获取数据并转换为动态系统格式
+ *
+ * 适配 Memos 26.10：API 去掉 v1 版本段，ListMemos 的 parent 参数改为 CEL filter：
+ * GET /api/memos?filter=creator == "users/xxx"
+ * 响应字段（memos、nextPageToken、creator、createTime、attachments、location 等）未变。
  * @author: CuteLeaf <xiaye@msn.com>
  */
 import { Marked } from "marked";
@@ -32,6 +36,40 @@ interface Memo {
 interface MemosApiResponse {
 	memos: Memo[];
 	nextPageToken: string;
+}
+
+/** ListMemos 路径，26.10 起去掉 v1 版本段 */
+const MEMOS_LIST_PATH = "/api/memos";
+
+/** ListMemos 的 pageSize 上限（26.10 起服务端上限为 1000） */
+const MEMOS_MAX_PAGE_SIZE = 1000;
+
+/** 去掉实例地址末尾的斜杠，避免拼出 //api/memos */
+function normalizeBaseUrl(memosApiUrl: string): string {
+	return memosApiUrl.replace(/\/+$/, "");
+}
+
+/** 转义 CEL 字符串字面量中的反斜杠与双引号 */
+function escapeCelString(value: string): string {
+	return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+/** 构造 ListMemos 请求地址，按 creator 生成 CEL filter */
+function buildListMemosUrl(
+	baseUrl: string,
+	pageSize: number,
+	parent: string,
+	pageToken: string,
+): string {
+	const url = new URL(`${baseUrl}${MEMOS_LIST_PATH}`);
+	url.searchParams.set("pageSize", String(pageSize));
+	if (parent) {
+		url.searchParams.set("filter", `creator == "${escapeCelString(parent)}"`);
+	}
+	if (pageToken) {
+		url.searchParams.set("pageToken", pageToken);
+	}
+	return url.toString();
 }
 
 export interface DynamicImage {
@@ -159,25 +197,25 @@ async function fetchMemosInternal(
 	memosApiUrl: string,
 	options?: { pageSize?: number; maxPages?: number; parent?: string },
 ): Promise<DynamicEntry[]> {
-	const pageSize = options?.pageSize || 10000;
+	const pageSize = Math.min(
+		options?.pageSize || MEMOS_MAX_PAGE_SIZE,
+		MEMOS_MAX_PAGE_SIZE,
+	);
 	const maxPages = options?.maxPages || 10;
 	const parent = options?.parent || "";
 	const allMemos: Memo[] = [];
 	let pageToken = "";
 
-	for (let page = 0; page < maxPages; page++) {
-		const url = new URL(`${memosApiUrl}/api/v1/memos`);
-		url.searchParams.set("pageSize", String(pageSize));
-		if (parent) {
-			url.searchParams.set("parent", parent);
-		}
-		if (pageToken) {
-			url.searchParams.set("pageToken", pageToken);
-		}
+	const baseUrl = normalizeBaseUrl(memosApiUrl);
+	if (!/^https?:\/\//i.test(baseUrl)) {
+		throw new Error(`Memos API URL must be http(s): ${memosApiUrl}`);
+	}
 
-		const response = await fetch(url.toString(), {
-			headers: { Accept: "application/json" },
-		});
+	for (let page = 0; page < maxPages; page++) {
+		const response = await fetch(
+			buildListMemosUrl(baseUrl, pageSize, parent, pageToken),
+			{ headers: { Accept: "application/json" } },
+		);
 
 		if (!response.ok) {
 			const errorText = await response.text().catch(() => "");
@@ -192,8 +230,8 @@ async function fetchMemosInternal(
 		pageToken = data.nextPageToken;
 	}
 
-	// Memos 的 ListMemos API 并不会按 parent 过滤 creator（实测带不带 parent 返回结果一致），
-	// 因此这里在客户端按 creator 二次过滤，确保只显示指定用户的动态
+	// 服务端已按 creator 过滤，这里再按 creator 精确匹配一次，
+	// 避免实例忽略 filter 或 creator 大小写不一致时混入其他用户的动态
 	const userFilteredMemos = parent
 		? allMemos.filter((memo) => memo.creator === parent)
 		: allMemos;
@@ -204,7 +242,7 @@ async function fetchMemosInternal(
 			const id = memo.name.split("/").pop() || "";
 			const published = new Date(memo.createTime).getTime();
 			const html = markdownToHtml(memo.content);
-			const images = extractImages(memo, memosApiUrl);
+			const images = extractImages(memo, baseUrl);
 			const location = memo.location?.placeholder?.trim() || "";
 			const searchText = [extractPlainText(memo.content), location]
 				.filter(Boolean)

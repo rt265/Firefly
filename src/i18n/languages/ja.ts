@@ -539,4 +539,11 @@ export const ja: Translation = {
 	[Key.exitImmersiveReading]: "没入型リーディングを終了する",
 	[Key.tocExpand]: "目錄を開く",
 	[Key.tocCollapse]: "目錄をたたむ",
+
+	// Search / accessibility
+	[Key.searchResultsCount]: "{count} 件の結果",
+	[Key.carouselPlay]: "壁紙カルーセルを再生",
+	[Key.carouselPause]: "壁紙カルーセルを一時停止",
+	[Key.skipToContent]: "メインコンテンツへスキップ",
+	[Key.mainNavigation]: "メインナビゲーション",
 };
