@@ -301,6 +301,7 @@ location: China # 位置
 **版權聲明：**
 - Copyright (c) 2024 [saicaca](https://github.com/saicaca) - [fuwari](https://github.com/saicaca/fuwari)
 - Copyright (c) 2025 [CuteLeaf](https://github.com/CuteLeaf) - [Firefly](https://github.com/CuteLeaf/Firefly)
+- Copyright (c) 2026 [Watermelonabc](https://github.com/rt265) - Firefly fork (rt265/Firefly)
 
 根據 MIT 開源協議，你可以自由使用、修改、分發程式碼，但需保留上述版權聲明。
 

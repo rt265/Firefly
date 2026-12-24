@@ -1,6 +1,8 @@
 /// <reference types="mdast" />
 import { createHash } from "node:crypto";
+
 import { h } from "hastscript";
+
 import githubCardData from "../constants/github-card-data.json" with {
 	type: "json",
 };
@@ -14,7 +16,7 @@ const githubCardOccurrences = new WeakMap();
  * @param {Object} properties - The properties of the component.
  * @param {string} properties.repo - The GitHub repository in the format "owner/repo".
  * @param {import('mdast').RootContent[]} children - The children elements of the component.
- * @param {{tree?: object}} [context] - The rehype-components context.
+ * @param {{tree?: object}} [context] - 组件替换上下文（用于统计同一文档中的卡片序号）。
  * @returns {import('mdast').Parent} The created GitHub Card component.
  */
 export function GithubCardComponent(properties, children, context) {

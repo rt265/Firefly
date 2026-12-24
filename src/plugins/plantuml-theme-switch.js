@@ -6,7 +6,7 @@
  *   - 加载失败时显示错误提示 + 重试
  *   - 响应 astro:page-load（Swup）与主题切换事件
  *
- * pan-zoom / 全屏功能由共享的 rehype-diagram-panzoom 插件提供。
+ * pan-zoom / 全屏功能由共享的 hast-diagram-panzoom 插件提供。
  */
 (() => {
 	if (window.plantumlThemeInit) return;

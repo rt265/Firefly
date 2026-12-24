@@ -188,7 +188,7 @@ test("tabs follow Firefly's theme hue in light and dark mode", async ({
 					);
 					if (!tab) throw new Error("Missing selected tab");
 					const probe = document.createElement("span");
-					probe.style.color = "var(--primary)";
+					probe.style.color = "var(--primary-ink)";
 					element.append(probe);
 					const expected = getComputedStyle(probe).color;
 					probe.remove();

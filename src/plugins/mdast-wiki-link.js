@@ -1,14 +1,17 @@
 /**
- * remark-wiki-link — Obsidian 风格 Wiki Link 插件
+ * wiki-link — Obsidian 风格 Wiki Link 插件（Sätteri mdast 插件）
  * @author CuteLeaf <xiaye@msn.com>
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { slug } from "github-slugger";
 import matter from "gray-matter";
+
 import { getApiUrlList, processCoverImageSync } from "../utils/image-utils";
+import { copyTree } from "./utils/satteri-helpers.js";
 
 const POSTS_DIR = fileURLToPath(new URL("../content/posts/", import.meta.url));
 const MARKDOWN_EXTENSION = /\.(?:md|mdx|markdown)$/i;
@@ -171,7 +174,7 @@ function findMetaByBaseName(metas, target) {
 	}
 	if (matches.length > 1) {
 		console.warn(
-			`[remark-wiki-link] "[[${target}]]" 匹配到多个同名文件，已跳过：${matches
+			`[mdast-wiki-link] "[[${target}]]" 匹配到多个同名文件，已跳过：${matches
 				.map((meta) => toContentPath(meta.filePath))
 				.join(", ")}。请改写为更长的路径。`,
 		);
@@ -356,9 +359,16 @@ function resolveAlias(parsed, meta) {
 }
 
 function createElement(tagName, properties, children) {
+	// HAST 的类名属性键是 className；手写 hProperties 时若用 class，
+	// 后续 smart-links 等插件追加 className 会输出重复的 class 属性。
+	const hProperties = { ...properties };
+	if ("class" in hProperties) {
+		hProperties.className = hProperties.class;
+		delete hProperties.class;
+	}
 	return {
 		type: "paragraph",
-		data: { hName: tagName, hProperties: properties },
+		data: { hName: tagName, hProperties },
 		children,
 	};
 }
@@ -552,15 +562,17 @@ function tryCreateCardFromParagraph(node, context) {
 
 function transformNode(node, context) {
 	if (SKIPPED_NODE_TYPES.has(node.type) || !Array.isArray(node.children)) {
-		return;
+		return false;
 	}
 
+	let changed = false;
 	for (let index = 0; index < node.children.length; index++) {
 		const child = node.children[index];
 
 		const card = tryCreateCardFromParagraph(child, context);
 		if (card) {
 			node.children[index] = card;
+			changed = true;
 			continue;
 		}
 
@@ -569,12 +581,17 @@ function transformNode(node, context) {
 			if (replacement) {
 				node.children.splice(index, 1, ...replacement);
 				index += replacement.length - 1;
+				changed = true;
 			}
 			continue;
 		}
 
-		transformNode(child, context);
+		if (transformNode(child, context)) {
+			changed = true;
+		}
 	}
+
+	return changed;
 }
 
 /**
@@ -597,11 +614,19 @@ function transformNode(node, context) {
  * post's `entry.id` rather than from the link text, so a bare file name
  * still produces the post's real URL.
  */
-export function remarkWikiLink() {
-	return (tree, file) => {
-		const context = {
-			currentDir: file?.path ? path.dirname(file.path) : null,
-		};
-		transformNode(tree, context);
+export function mdastWikiLink() {
+	return {
+		name: "mdast-wiki-link",
+		after(root, ctx) {
+			const context = {
+				currentDir: ctx.fileURL
+					? path.dirname(fileURLToPath(ctx.fileURL))
+					: null,
+			};
+			const tree = copyTree(root);
+			if (transformNode(tree, context)) {
+				ctx.replaceNode(root, tree);
+			}
+		},
 	};
 }

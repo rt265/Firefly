@@ -44,6 +44,15 @@ All features are toggled/configured via TypeScript files in `src/config/`, expor
 - `Layout.astro` — base HTML shell (head, body, theme init, analytics, Swup hooks)
 - `MainGridLayout.astro` — full page grid with sidebar(s), navbar, wallpaper, footer
 
+### Markdown Processor
+
+Markdown/MDX is processed by Astro 7's default **Sätteri** (`@astrojs/markdown-satteri`, configured in `astro.config.mjs` with `satteri({ features: { math: true, directive: true }, mdastPlugins, hastPlugins })`). Sätteri plugin definitions are plain objects (visitors/hooks + `name`), not unified plugins:
+
+- `mdastPlugins` (old remark stage) / `hastPlugins` (old rehype stage) run in array order; Astro's own heading-ids/image plugins and `astro-smart-links` / `astro-expressive-code` append their hast plugins after the user list.
+- Custom plugins in `src/plugins/` use `mdast-*` / `hast-*` prefixes matching the Sätteri stage they run in, and export matching `mdast*` / `hast*` functions; `github-card-component.mjs` is a plain HAST-building helper called by `hast-github-card.mjs`. Complex tree rewrites climb onto the readonly hook tree, deep-copy it (`utils/satteri-helpers.js` `copyTree`), mutate the copy, then call `ctx.replaceNode(root, tree)`.
+- Third-party plugins come from the Sätteri ecosystem: `satteri-callouts`, `@nullpinter/satteri-katex`, `@nullpinter/satteri-sectionize`, and `rehype-code-group/satteri`. Callout theme CSS is imported from `satteri-callouts/theme/<theme>` via the `@satteri-callouts-theme` alias in `astro.config.mjs`.
+- `src/pages/api/dynamic.json.ts` renders memo bodies with `createSatteriMarkdownProcessor()`.
+
 ### Scroll Performance Constraints
 
 Scroll-linked work in `src/utils/` is rAF-throttled and must stay cheap on mobile — do not regress these:
@@ -62,7 +71,7 @@ Defined in `src/content.config.ts`:
 ### Key Directories
 
 - `src/components/` — organized by domain: `analytics/`, `comment/`, `common/`, `controls/`, `features/`, `layout/`, `misc/`, `pages/`, `widget/`
-- `src/plugins/` — 15 custom remark/rehype plugins (Mermaid, PlantUML, KaTeX, GitHub cards, reading time, wiki links, etc.)
+- `src/plugins/` — custom Sätteri mdast/hast plugins (Mermaid via `@mermanjs/web`, PlantUML, GitHub cards, reading time, wiki links, image grid, excerpts, external links, email protection, figures, image referrer policy, diagram pan-zoom, directives, package managers, admonitions) plus `utils/` helpers
 - `src/i18n/` — translation keys in `i18nKey.ts`, language files in `languages/*.ts`, lookup via `translation.ts`
 - `src/utils/` — content sorting, crypto (encrypted posts), date formatting, image processing/LQIP, TOC generation
 - `src/pages/` — Astro file-based routing

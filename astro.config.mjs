@@ -3,35 +3,30 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
+import { katex as satteriKatex } from "@nullpinter/satteri-katex";
+import { sectionize } from "@nullpinter/satteri-sectionize";
 import swup from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
+import { smartLinks } from "astro-smart-links";
 import { pluginLanguageLogo } from "ec-lang-logo"; /* Language Logo */
 import { pluginCollapsible } from "expressive-code-collapsible"; /* Collapsible */
 import { pluginLanguageBadge } from "expressive-code-language-badge"; /* Language Badge */
 import "katex/dist/contrib/mhchem.mjs"; // 加载 mhchem 扩展
-import { smartLinks } from "astro-smart-links";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import rehypeCallouts from "rehype-callouts";
-import rehypeCodeGroup from "rehype-code-group"; /* Tab 代码块 */
-import { fullEmojiResolver } from "rehype-code-group/emoji";
-import remarkPackageManagers from "rehype-code-group/package-managers";
-import remarkCodeGroup from "rehype-code-group/remark";
-import rehypeComponents from "rehype-components"; /* Render the custom directive content */
-import rehypeKatex from "rehype-katex";
-import rehypeSlug from "rehype-slug";
-import remarkAdmonitionToBlockquoteCallout from "remark-admonition-to-blockquote-callout";
-import remarkDirective from "remark-directive"; /* Handle directives */
-import remarkMath from "remark-math";
-import remarkSectionize from "remark-sectionize";
+import { fullEmojiResolver } from "rehype-code-group/emoji"; /* Tab 代码块 */
+import {
+	satteriCodeGroup,
+	satteriCodeGroupLabels,
+} from "rehype-code-group/satteri";
+import satteriCallouts from "satteri-callouts";
 import {
 	commentConfig,
 	dynamicConfig,
@@ -45,22 +40,26 @@ import {
 } from "./src/config";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
-import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
-import { rehypeDiagramPanZoom } from "./src/plugins/rehype-diagram-panzoom.mjs";
-import rehypeEmailProtection from "./src/plugins/rehype-email-protection.mjs";
-import rehypeExternalLinks from "./src/plugins/rehype-external-links.mjs";
-import rehypeFigure from "./src/plugins/rehype-figure.mjs";
-import rehypeImageReferrerPolicy from "./src/plugins/rehype-image-referrerpolicy.mjs";
-import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
-import rehypeNormalizeSiteLinks from "./src/plugins/rehype-normalize-site-links.mjs";
-import { rehypePlantuml } from "./src/plugins/rehype-plantuml.mjs";
-import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
-import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
-import { remarkImageGrid } from "./src/plugins/remark-image-grid.js";
-import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
-import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
-import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
-import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
+import { hastAutolinkHeadings } from "./src/plugins/hast-autolink-headings.mjs";
+import { hastDiagramPanZoom } from "./src/plugins/hast-diagram-panzoom.mjs";
+import hastEmailProtection from "./src/plugins/hast-email-protection.mjs";
+import hastExternalLinks from "./src/plugins/hast-external-links.mjs";
+import hastFigure from "./src/plugins/hast-figure.mjs";
+import { hastGithubCard } from "./src/plugins/hast-github-card.mjs";
+import hastImageReferrerPolicy from "./src/plugins/hast-image-referrer-policy.mjs";
+import { hastMermaid } from "./src/plugins/hast-mermaid.mjs";
+import hastNormalizeSiteLinks from "./src/plugins/hast-normalize-site-links.mjs";
+import { hastPlantuml } from "./src/plugins/hast-plantuml.mjs";
+import { hastSlug } from "./src/plugins/hast-slug.mjs";
+import { mdastAdmonitionCallout } from "./src/plugins/mdast-admonition-callout.js";
+import { mdastDirectives } from "./src/plugins/mdast-directives.js";
+import { mdastExcerpt } from "./src/plugins/mdast-excerpt.js";
+import { mdastImageGrid } from "./src/plugins/mdast-image-grid.js";
+import { mdastMermaid } from "./src/plugins/mdast-mermaid.js";
+import { mdastPackageManagers } from "./src/plugins/mdast-package-managers.js";
+import { mdastPlantuml } from "./src/plugins/mdast-plantuml.js";
+import { mdastReadingTime } from "./src/plugins/mdast-reading-time.mjs";
+import { mdastWikiLink } from "./src/plugins/mdast-wiki-link.js";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
 
 if (process.env.NODE_ENV === "development") {
@@ -399,72 +398,45 @@ export default defineConfig({
 	markdown: {
 		// 代码高亮由 astro-expressive-code 接管，关闭 Astro 默认的 Shiki
 		syntaxHighlight: false,
-		processor: unified({
-			remarkPlugins: [
-				remarkPackageManagers,
-				remarkCodeGroup,
-				...(siteConfig.post.rehypeCallouts.enablePythonMarkdownAdmonitions !==
-				false
-					? [remarkAdmonitionToBlockquoteCallout]
+		// Astro 7 默认的 Sätteri 处理器；mdast 插件对应原 remark 阶段，hast 插件对应原 rehype 阶段
+		processor: satteri({
+			features: {
+				math: true,
+				directive: true,
+			},
+			mdastPlugins: [
+				mdastPackageManagers(),
+				satteriCodeGroupLabels(),
+				...(siteConfig.post.callouts.enablePythonMarkdownAdmonitions !== false
+					? [mdastAdmonitionCallout()]
 					: []),
-				remarkMath,
-				remarkMermaid,
-				[remarkPlantuml, plantumlConfig],
-				remarkReadingTime,
-				remarkWikiLink,
-				remarkImageGrid,
-				remarkExcerpt,
-				remarkDirective,
-				remarkSectionize,
-				parseDirectiveNode,
+				mdastMermaid(),
+				mdastPlantuml(plantumlConfig),
+				mdastReadingTime(),
+				mdastWikiLink(),
+				mdastImageGrid(),
+				mdastExcerpt(),
+				// KaTeX 必须在 reading-time / excerpt 之后运行，避免渲染后的公式文本被计入字数
+				satteriKatex({ strict: "ignore" }),
+				mdastDirectives(),
+				sectionize(),
 			],
-			rehypePlugins: [
-				[rehypeKatex, { strict: "ignore" }],
-				[rehypeCallouts, { theme: siteConfig.post.rehypeCallouts.theme }],
-				rehypeSlug,
-				[rehypeCodeGroup, { assets: "none", labelResolver: fullEmojiResolver }],
-				[rehypeMermaid, mermaidConfig],
-				rehypePlantuml,
-				rehypeDiagramPanZoom,
-				rehypeFigure,
-				[
-					rehypeImageReferrerPolicy,
-					{ domains: siteConfig.imageOptimization?.noReferrerDomains || [] },
-				],
-				[rehypeNormalizeSiteLinks, { siteUrl: siteConfig.site_url }],
-				[rehypeExternalLinks, { siteUrl: siteConfig.site_url }],
-				[rehypeEmailProtection, { method: "base64" }], // 邮箱保护插件，支持 'base64' 或 'rot13'
-				[
-					rehypeComponents,
-					{
-						components: {
-							github: GithubCardComponent,
-						},
-					},
-				],
-				[
-					rehypeAutolinkHeadings,
-					{
-						behavior: "append",
-						properties: {
-							className: ["anchor"],
-						},
-						content: {
-							type: "element",
-							tagName: "span",
-							properties: {
-								className: ["anchor-icon"],
-								"data-pagefind-ignore": true,
-							},
-							children: [
-								{
-									type: "text",
-									value: "#",
-								},
-							],
-						},
-					},
-				],
+			hastPlugins: [
+				satteriCallouts({ theme: siteConfig.post.callouts.theme }),
+				hastSlug(),
+				satteriCodeGroup({ assets: "none", labelResolver: fullEmojiResolver }),
+				hastMermaid(mermaidConfig),
+				hastPlantuml(),
+				hastDiagramPanZoom(),
+				hastFigure(),
+				hastImageReferrerPolicy({
+					domains: siteConfig.imageOptimization?.noReferrerDomains || [],
+				}),
+				hastNormalizeSiteLinks({ siteUrl: siteConfig.site_url }),
+				hastExternalLinks({ siteUrl: siteConfig.site_url }),
+				hastEmailProtection({ method: "base64" }), // 邮箱保护插件，支持 'base64' 或 'rot13'
+				hastGithubCard(),
+				hastAutolinkHeadings(),
 			],
 		}),
 	},
@@ -477,19 +449,24 @@ export default defineConfig({
 		},
 		resolve: {
 			alias: {
-				"@rehype-callouts-theme": `rehype-callouts/theme/${siteConfig.post.rehypeCallouts.theme}`,
+				"@satteri-callouts-theme": `satteri-callouts/theme/${siteConfig.post.callouts.theme}`,
 			},
 		},
 		build: {
-			minify: "esbuild",
-			esbuildOptions: {
-				minify: true,
-				// 删除 debugger 语句；console.log / console.debug 无副作用，未使用返回值时会被 dead code elimination 移除，
-				// console.warn / console.error 保留，确保生产环境出错时仍有日志可查
-				drop: ["debugger"],
-				pure: ["console.log", "console.debug"],
-			},
-			rollupOptions: {
+			// 使用 Oxc 压缩器；console.log / console.debug 无副作用，未使用返回值时会被 dead code elimination 移除，
+			// console.warn / console.error 保留，确保生产环境出错时仍有日志可查
+			minify: "oxc",
+			rolldownOptions: {
+				treeshake: {
+					manualPureFunctions: ["console.log", "console.debug"],
+				},
+				output: {
+					minify: {
+						// 删除 debugger 语句
+						compress: { dropDebugger: true },
+						mangle: true,
+					},
+				},
 				onwarn(warning, warn) {
 					// temporarily suppress this warning
 					if (
@@ -501,10 +478,14 @@ export default defineConfig({
 					warn(warning);
 				},
 			},
-			// CSS 优化
+			// CSS 优化（Vite 8 默认使用 lightningcss 压缩 CSS）
 			cssCodeSplit: true,
-			cssMinify: "esbuild",
+			cssMinify: "lightningcss",
 			assetsInlineLimit: 4096,
 		},
+	},
+	compressHTML: true,
+	experimental: {
+		parallelPrerender: true,
 	},
 });

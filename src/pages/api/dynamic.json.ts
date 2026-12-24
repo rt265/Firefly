@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import {
 	dynamicSearchText,
 	dynamicSlug,
@@ -9,7 +9,7 @@ import {
 const markdownImagePattern = /!\[([^\]]*)\]\((\S+?)(?:\s+["']([^"']*)["'])?\)/g;
 
 export async function GET(): Promise<Response> {
-	const processor = await createMarkdownProcessor();
+	const processor = await createSatteriMarkdownProcessor();
 	const dynamics = sortDynamics(await getCollection("dynamic"));
 	const data = await Promise.all(
 		dynamics.map(async (entry) => {

@@ -299,6 +299,7 @@ Astro がデフォルトで対応している[GitHub Flavored Markdown](https://
 **著作権表示：**
 - Copyright (c) 2024 [saicaca](https://github.com/saicaca) - [fuwari](https://github.com/saicaca/fuwari)
 - Copyright (c) 2025 [CuteLeaf](https://github.com/CuteLeaf) - [Firefly](https://github.com/CuteLeaf/Firefly)
+- Copyright (c) 2026 [Watermelonabc](https://github.com/rt265) - Firefly fork (rt265/Firefly)
 
 MIT ライセンスに基づき、コードの自由な使用、変更、配布が許可されていますが、上記の著作権表示を保持する必要があります。
 

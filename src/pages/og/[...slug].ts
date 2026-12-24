@@ -254,8 +254,8 @@ export async function GET({
 					display: "flex",
 					flexDirection: "column",
 					backgroundColor: backgroundColor,
-					fontFamily:
-						'"Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+					// 只声明已传入 Takumi 的字体：系统字体名无法在构建期解析，会触发缺字体警告
+					fontFamily: `"${OG_FONT_FAMILY}"`,
 					padding: "60px",
 				},
 				children: [

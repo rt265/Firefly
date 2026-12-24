@@ -4,9 +4,8 @@ Firefly uses `rehype-code-group` for Markdown code tabs, with Expressive Code fo
 
 ## Integration
 
-- Keep Astro's existing `unified()` Markdown processor. This integration does not switch the site to Satteri.
-- Run `rehype-code-group/package-managers` and `rehype-code-group/remark` before directive and section processing. They add `npm2yarn` conversion and fence-meta labels inside groups.
-- Run the rehype plugin before Expressive Code transforms the individual code blocks. `astro-expressive-code` appends its rehype plugin to the configured processor.
+- Firefly uses Astro 7's Sätteri Markdown processor (`@astrojs/markdown-satteri`). Register `mdastPackageManagers()` and `satteriCodeGroupLabels()` before directive and section processing. They add `npm2yarn` conversion and fence-meta labels inside groups.
+- Register `satteriCodeGroup({ assets: "none", labelResolver: fullEmojiResolver })` in the hast stage before Expressive Code transforms the individual code blocks. `astro-expressive-code` appends its hast plugin after the configured user list.
 - Set `assets: "none"`. `CodeGroupManager.astro` loads the stylesheet and the package client once, without per-article inline scripts or a second set of tab handlers.
 - Keep `fullEmojiResolver` to preserve the full shortcode catalog used by earlier Firefly versions.
 - Theme via `--rcg-*` variables in `src/styles/expressive-code.css`. A print override in Tailwind's `base` layer ensures its important `[hidden]` reset cannot suppress inactive panels when printing.

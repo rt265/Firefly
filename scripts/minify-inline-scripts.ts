@@ -1,6 +1,6 @@
 // 内联脚本压缩构建后脚本
 // Astro 只压缩打包后的 script，is:inline 一律原样输出（连注释和缩进都在）。
-// 这里在 astro build 之后扫一遍 dist/ 的 HTML，把内联 JS 过一遍 esbuild。
+// 这里在 astro build 之后扫一遍 dist/ 的 HTML，把内联 JS 过一遍 Oxc Minifier。
 // 压缩会改变脚本内容，Astro CSP 只对处理过的脚本/样式生成哈希，因此还要同步
 // 补全所有内联 <script>/<style> 的哈希（全站并集，保证 Swup 切页后新页面的
 // 内联脚本/样式也能通过首次加载的 CSP），并把被压缩脚本的旧哈希替换为新哈希。
@@ -8,8 +8,10 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
-import { transformSync } from "esbuild";
+
 import { glob } from "glob";
+import { minifySync } from "oxc-minify";
+
 import { resolveSiteRoot } from "./site-root";
 
 // 同时处理实际存在的输出目录：Vercel 构建会生成 .vercel/output/static（部署产物）
@@ -255,15 +257,16 @@ function minifyInline(code: string, file: string): string {
 	const cached = minifyCache.get(code);
 	if (cached !== undefined) return cached;
 	try {
-		const result = transformSync(code, {
-			loader: "js",
-			target: "es2022",
-			minifyWhitespace: true,
-			minifySyntax: true,
+		const result = minifySync("inline.js", code, {
+			compress: { target: "es2022" },
 			// 标识符不能改名：这些脚本处在全局作用域、彼此靠全局函数名互相调用
 			// （如 MainGridLayout 的 setRandomSubtitle），改名会静默炸掉。
-			minifyIdentifiers: false,
+			mangle: false,
+			codegen: true,
 		});
+		if (result.errors.length > 0) {
+			throw new Error(result.errors.map((error) => error.message).join("; "));
+		}
 		// 压完不能出现 </script，否则会提前闭合标签
 		if (/<\/script/i.test(result.code)) return code;
 		minifyCache.set(code, result.code);
@@ -302,7 +305,7 @@ async function main() {
 		// 从后往前替换，避免前面的改动影响后面的索引
 		for (let s = scripts.length - 1; s >= 0; s--) {
 			const { fullStart, fullEnd, attrs, code } = scripts[s];
-			// 短脚本的压缩收益很小，但每个脚本都会触发一次 esbuild 调用。
+			// 短脚本的压缩收益很小，但每个脚本都会触发一次 Oxc 压缩调用。
 			if (code.trim().length < 200 || !shouldMinify(attrs)) continue;
 			const minified = minifyInline(code, file);
 			if (minified === code) continue;

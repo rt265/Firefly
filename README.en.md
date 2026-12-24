@@ -299,6 +299,7 @@ Originally forked from [saicaca/fuwari](https://github.com/saicaca/fuwari). Than
 **Copyright Notice:**
 - Copyright (c) 2024 [saicaca](https://github.com/saicaca) - [fuwari](https://github.com/saicaca/fuwari)
 - Copyright (c) 2025 [CuteLeaf](https://github.com/CuteLeaf) - [Firefly](https://github.com/CuteLeaf/Firefly)
+- Copyright (c) 2026 [Watermelonabc](https://github.com/rt265) - Firefly fork (rt265/Firefly)
 
 Under the MIT license, you are free to use, modify, and distribute the code, but you must retain the above copyright notice.
 

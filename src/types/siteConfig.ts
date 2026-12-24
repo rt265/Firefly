@@ -152,7 +152,7 @@ export type SiteConfig = {
 	// 文章内容页配置
 	post: {
 		// 提醒框（Admonitions）配置
-		rehypeCallouts: {
+		callouts: {
 			theme: "github" | "obsidian" | "vitepress" | "docusaurus";
 			enablePythonMarkdownAdmonitions?: boolean;
 		};

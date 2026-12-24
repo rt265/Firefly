@@ -299,6 +299,7 @@ Firefly 관련 이미지 에셋의 저작권은 게임 ["붕괴: 스타레일"](
 **저작권 고지:**
 - Copyright (c) 2024 [saicaca](https://github.com/saicaca) - [fuwari](https://github.com/saicaca/fuwari)
 - Copyright (c) 2025 [CuteLeaf](https://github.com/CuteLeaf) - [Firefly](https://github.com/CuteLeaf/Firefly)
+- Copyright (c) 2026 [Watermelonabc](https://github.com/rt265) - Firefly fork (rt265/Firefly)
 
 MIT 라이선스에 따라 코드를 자유롭게 사용, 수정 및 배포할 수 있지만 위 저작권 고지는 반드시 유지해야 합니다.
 

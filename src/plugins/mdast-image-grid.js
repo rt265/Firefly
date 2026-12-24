@@ -1,4 +1,4 @@
-import { visit } from "unist-util-visit";
+import { copyTree, walk } from "./utils/satteri-helpers.js";
 
 /**
  * Custom Remark plugin for creating responsive image grids.
@@ -19,7 +19,7 @@ import { visit } from "unist-util-visit";
  * ![image2](/url2)
  * [/grid]
  *
- * @returns {import('unified').Plugin}
+ * @returns {object} Sätteri mdast 插件定义
  */
 
 // Block containers that may hold block-level content such as a `[grid]` block.
@@ -49,8 +49,10 @@ function getGridColumnClass(imgCount) {
 function countImages(nodes) {
 	let imgCount = 0;
 	nodes.forEach((node) => {
-		visit(node, "image", () => {
-			imgCount++;
+		walk(node, (child) => {
+			if (child.type === "image") {
+				imgCount++;
+			}
 		});
 	});
 	return imgCount;
@@ -249,27 +251,33 @@ function processGridBlocks(children) {
 	return newChildren;
 }
 
-export function remarkImageGrid() {
-	return (tree) => {
-		// Process grids inside nested block containers (admonitions, blockquotes,
-		// lists, MDX JSX components, ...) as well as at the document root. Children
-		// are processed first (depth-first) so inner grids are already wrapped when
-		// an outer container scans its own children.
-		const processContainer = (node) => {
-			if (Array.isArray(node.children)) {
-				for (const child of node.children) {
-					processContainer(child);
-				}
-			}
-			// A self-closing MDX JSX element (e.g. `<Divider />`) has no block children.
-			if (
-				BLOCK_CONTAINER_TYPES.has(node.type) &&
-				Array.isArray(node.children)
-			) {
-				node.children = processGridBlocks(node.children);
-			}
-		};
+export function mdastImageGrid() {
+	return {
+		name: "mdast-image-grid",
+		after(root, ctx) {
+			const tree = copyTree(root);
 
-		processContainer(tree);
+			// Process grids inside nested block containers (admonitions, blockquotes,
+			// lists, MDX JSX components, ...) as well as at the document root. Children
+			// are processed first (depth-first) so inner grids are already wrapped when
+			// an outer container scans its own children.
+			const processContainer = (node) => {
+				if (Array.isArray(node.children)) {
+					for (const child of node.children) {
+						processContainer(child);
+					}
+				}
+				// A self-closing MDX JSX element (e.g. `<Divider />`) has no block children.
+				if (
+					BLOCK_CONTAINER_TYPES.has(node.type) &&
+					Array.isArray(node.children)
+				) {
+					node.children = processGridBlocks(node.children);
+				}
+			};
+
+			processContainer(tree);
+			ctx.replaceNode(root, tree);
+		},
 	};
 }

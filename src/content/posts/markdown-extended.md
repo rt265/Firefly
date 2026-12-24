@@ -25,13 +25,13 @@ seriesOrder: 2
 
 ## 提醒框(Admonitions)配置
 
-Firefly 采用了 [rehype-callouts](https://github.com/lin-stephanie/rehype-callouts) 插件，支持了四种风格的提醒框主题：`GitHub`、`Obsidian`、`VitePress` 和 `Docusaurus`。您可以在 `src/config/siteConfig.ts` 中进行配置：
+Firefly 采用了 [satteri-callouts](https://github.com/lin-stephanie/satteri-callouts) 插件，支持了四种风格的提醒框主题：`GitHub`、`Obsidian`、`VitePress` 和 `Docusaurus`。您可以在 `src/config/siteConfig.ts` 中进行配置：
 
 ```typescript
 // src/config/siteConfig.ts
 export const siteConfig: SiteConfig = {
   // ...
-  rehypeCallouts: {
+  callouts: {
     // 选项: "github" | "obsidian" | "vitepress" | "docusaurus"
     theme: "github",
   },
